@@ -3532,11 +3532,14 @@ fn expected_on_demand_assembly(pane: &MuxPane) -> (Vec<u8>, Vec<(usize, u16, u16
         let parser = pane.shadow_parser.lock().unwrap();
         let (rows, cols) = parser.screen().size();
         let alt = parser.screen().alternate_screen();
-        let screen = if alt || wrapped {
+        let mut screen = if alt || wrapped {
             parser.screen().contents_formatted()
         } else {
             Vec::new()
         };
+        if alt {
+            screen.extend(parser.screen().input_mode_formatted());
+        }
         (screen, alt, (cols, rows))
     };
     build_snapshot_bytes_for_ring(&ring, &segments, &screen, alt, wrapped, dims, 10_000)
@@ -4067,4 +4070,54 @@ async fn handle_request_pane_snapshot_restores_alt_screen_links() {
         oracle::linked_cells_of_payload(&chunk.data),
         oracle::route_fixture_cells()
     );
+}
+
+// ── mux-alt-screen-input-mode-restore: pane snapshot request ───────────────
+
+/// The snapshot a pane snapshot request sends for a pane that has processed
+/// `output`.
+async fn requested_snapshot(output: &[u8]) -> Vec<u8> {
+    let (mgr, session_id, owned_tx, mut rx, _capture) = on_demand_fixture(|pane| {
+        pane.shadow_parser.lock().unwrap().process(output);
+    })
+    .await;
+    let mut deferred = DeferredOutputQueue::new();
+    handle_request_pane_snapshot(
+        &request_snapshot_message(),
+        session_id,
+        &mgr,
+        &owned_tx,
+        &mut deferred,
+        10_000,
+    )
+    .await
+    .expect("handle_request_pane_snapshot");
+    rx.try_recv().expect("snapshot chunk expected").data
+}
+
+/// TS-1 (AC-1).
+#[tokio::test]
+async fn handle_request_pane_snapshot_restores_alt_screen_input_modes() {
+    use crate::mux::session::pane::link_shadow::oracle;
+
+    let payload = requested_snapshot(oracle::INPUT_MODE_FIXTURE).await;
+
+    assert_eq!(
+        oracle::ModeClient::new().replay(&payload),
+        oracle::FIXTURE_INPUT_MODES
+    );
+}
+
+/// TS-5 (AC-2).
+#[tokio::test]
+async fn a_snapshot_without_input_modes_disables_those_of_the_previous_one() {
+    use crate::mux::session::pane::link_shadow::oracle;
+
+    let mut client = oracle::ModeClient::new();
+    let with_modes = requested_snapshot(oracle::INPUT_MODE_FIXTURE).await;
+    assert_eq!(client.replay(&with_modes), oracle::FIXTURE_INPUT_MODES);
+
+    let without_modes = requested_snapshot(oracle::NO_INPUT_MODE_FIXTURE).await;
+
+    assert_eq!(client.replay(&without_modes), oracle::InputModes::default());
 }

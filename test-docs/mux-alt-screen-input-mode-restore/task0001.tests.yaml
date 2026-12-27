@@ -1,0 +1,38 @@
+task_id: task0001
+baseline_failures: []
+final_failures: []
+acceptance_tests:
+  AC-1:
+    # term_core has no bit for the application cursor (read from the mode action
+    # of the replay) and does not handle the application keypad (read from a
+    # vt100 parser fed the same bytes).
+    tests:
+      - mux::ipc::handlers::tests::handle_request_pane_snapshot_restores_alt_screen_input_modes
+      - mux::ipc::reattach::tests::collect_reattach_data_restores_alt_screen_input_modes
+      - mux::ipc::reattach::tests::build_shadow_parser_snapshot_restores_alt_screen_input_modes
+      - mux::session::pane::tests::resume_from_hidden_restores_alt_screen_input_modes
+      - mux::session::pane::tests::capture_alt_state_then_from_restored_keeps_alt_screen_input_modes
+    red_confirmed: true
+    red_reason: "all five tests failed before the change: every input mode was false after the replay, expected any-event mouse, SGR, bracketed paste, application cursor and application keypad"
+  AC-2:
+    tests:
+      - mux::ipc::handlers::tests::a_snapshot_without_input_modes_disables_those_of_the_previous_one
+    red_confirmed: true
+    red_reason: "failed before the change at its first step: the modes of the first snapshot were all false"
+  AC-3:
+    tests:
+      - mux::session::pane::link_shadow::tests::each_mouse_reporting_mode_is_restored_alone
+    red_confirmed: true
+    red_reason: "failed before the change for 1000: (false, false, false), expected (true, false, false)"
+  AC-4:
+    tests:
+      - mux::session::pane::link_shadow::tests::an_alt_screen_dump_appends_the_input_modes_to_the_formatted_contents
+      - mux::session::pane::link_shadow::tests::a_linked_alt_screen_dump_appends_the_input_modes_after_the_osc8_state
+      - mux::session::pane::link_shadow::tests::a_main_screen_dump_with_input_modes_is_the_formatted_contents
+      - mux::session::pane::tests::capture_alt_state_on_alt_screen_pane_returns_true_and_the_formatted_alt_contents
+    red_confirmed: true
+    red_reason: "the two alt-screen dump tests and the capture_alt_state test failed before the change because the input-mode sequences were missing; the main-screen test passed before the change, as the main-screen dump is required to stay unchanged"
+  AC-5:
+    tests: []
+    red_confirmed: false
+    red_reason: "the criterion is the whole library suite and the check without default features; no red exists for it, both passed on the inherited code"
