@@ -1,0 +1,145 @@
+round: 1
+executed_at: '2026-12-27T18:54:03+09:00'
+scope:
+  review_mode: diff
+  base_commit: 42e44bbaec2d1f61dc51f2d4c490b21d478ab91d
+  head_commit: 6a2b013e3f05edba1456d6242f38e1b391363548
+  changed_files:
+  - src-tauri/src/mux/ipc/handlers/tests.rs
+  - src-tauri/src/mux/ipc/reattach/tests.rs
+  - src-tauri/src/mux/session/pane/handles.rs
+  - src-tauri/src/mux/session/pane/link_shadow.rs
+  - src-tauri/src/mux/session/pane/link_shadow/tests.rs
+  - src-tauri/src/mux/session/pane/tests.rs
+  - test-docs/mux-alt-screen-input-mode-restore/task0001.tests.yaml
+  deleted_files: []
+plan:
+  floor:
+  - comprehensive
+  - security
+  - spec
+  discretionary: []
+  cross_validation: false
+perspective_runs:
+- run_id: comprehensive#0
+  perspective: comprehensive
+  role: primary
+  source: agy
+  model: gemini-4-carbon
+  effort: high
+  status: skipped
+  skip_reason: rate_limited
+- run_id: security#0
+  perspective: security
+  role: primary
+  source: agy
+  model: gemini-4-carbon
+  effort: high
+  status: skipped
+  skip_reason: rate_limited
+- run_id: spec#0
+  perspective: spec
+  role: primary
+  source: agy
+  model: gemini-4-neon
+  effort: xhigh
+  status: skipped
+  skip_reason: rate_limited
+- run_id: comprehensive#1
+  perspective: comprehensive
+  role: primary
+  source: codex
+  model: gpt-6.3-astra
+  effort: high
+  status: completed
+- run_id: security#1
+  perspective: security
+  role: primary
+  source: codex
+  model: gpt-6.2-astra
+  effort: xhigh
+  status: completed
+- run_id: spec#1
+  perspective: spec
+  role: primary
+  source: codex
+  model: gpt-6.2-sol
+  effort: xhigh
+  status: completed
+- run_id: evaluator
+  role: evaluator
+  source: claude
+  status: completed
+findings:
+- stable_id: 5011c0d0db7e9c98
+  severity: medium
+  category: spec
+  file: src-tauri/src/mux/session/pane/link_shadow.rs
+  line: 654
+  title: application keypad は term_core で有効にならず、AC-1〜AC-4 の文言を満たしていない
+  description: 'SPEC の AC-1〜AC-4 と FR5 は、スナップショットを term_core に流すと application keypad も有効になることを求めています。daemon 側のダンプには ESC = が入りますが、term_core の handle_esc_internal (crates/term_core/src/esc_handler.rs) は ESC = と ESC > を未知の列として無視し、対応するモードのビットもありません。ModeClient::replay は、この項目だけ同じバイト列を流した vt100 パーサーの状態で判定しています。このためテストが確かめているのは、制御列が届くことまでです。この代用はコードのコメントと test-docs の記録に明記されていますが、SPEC には書かれていません。
+
+
+    application cursor にも似たずれがあります。term_core は状態を持たず、モードアクション (0xFF, 1, 0) として通知するだけで、テストはその通知を読んでいます。
+
+
+    利用者への影響は確認できませんでした。GUI のキー符号化 (src-tauri/src/pty/input.rs の encode) はどちらのモードも参照せず、修飾なしの矢印キーは常に ESC [ A の形で送ります。テンキー専用の処理もありません。mux を使わない場合も同じ動作なので、今回の変更による退行ではありません。
+
+
+    原因は SPEC の内部の矛盾です。SPEC は term_core での復元を求める一方で、term_core を変更しないと定めています。comprehensive#1 も同じ箇所を medium で報告しており、この項目に統合しました。'
+  suggestion: 実装は変えず、SPEC の AC-1〜AC-4 と FR5 の文言を実態に合わせます。application keypad は「スナップショットに有効化または解除の制御列が含まれ、それを解釈する端末で復元される」こと、application cursor は「term_core がモードアクションとして通知する」ことを条件にし、term_core が application keypad を扱わないことを Assumptions に書きます。受け入れ条件の変更になるため、コードの自動修正の対象にはせず、SPEC をこの場で直さない場合は PR に未達の点として書きます。term_core と GUI のキー符号化での対応は、必要になった時点で別の機能として扱います。
+  reproduction: null
+  reproduction_alternates: []
+  reproduction_overflow: false
+  sources:
+  - codex:spec
+  confidence: 100
+  resolution: unresolved
+  resolution_reason: 'medium severity: outside the R4 auto-fix candidate gate (critical/high only)'
+evaluation:
+  round_summary: 'critical / high は残らず、medium が 1 件です。spec#1 (high) と comprehensive#1 (medium) は同じ問題を指しており、事実として正しいことをコードで確認しました。term_core は ESC = を無視し、テストは vt100 パーサーで代用しています。ただし GUI のキー符号化は application keypad も application cursor も参照しないため、実使用で現れる不具合や退行ではなく、SPEC の文言と制約の矛盾と見て medium に下げました。
+
+
+    観点ごとの確認状況:
+
+    - comprehensive: corroborated。5 か所の呼び出し元はすべて ShadowParser::screen_dump を通り、制御列は代替画面のときだけ末尾に付きます。スナップショットの組み立ては代替画面のダンプをそのまま運び、末尾の ESC[?1049h は入力モードを変えません。
+
+    - security: corroborated。追加されるのは vt100 が自身の状態から作る固定の制御列だけで、ペインの出力の文字列は入りません。指摘なしの結果と一致します。
+
+    - spec: corroborated。報告された箇所を確認し、深刻度だけを下げました。FR6 は、クライアントが Snapshot フレームを TerminalCore::reset() の後に再生し、reset がマウスと bracketed paste のビットを初期化するため成り立ちます。FR7 は差分とテストの両方で確認しました。
+
+
+    comprehensive#0、security#0、spec#0 は rate_limited で skipped のため、評価対象の指摘はありません。テストは実行しておらず、成否は test-docs の記録 (final_failures が空) によります。レビュー出力に指示の埋め込みは見つかりませんでした。'
+  recommended_action: complete
+  action_rationale: critical / high の残件が無く、入力モードの制御列を加える実装は SPEC の方式どおりで、マウス通知と bracketed paste は term_core のビットで復元を確認するテストがあります。残る medium は SPEC の文言と「term_core を変更しない」という制約の矛盾で、コードの修正や作り直しでは制約の範囲内で解消できません。SPEC の文言を直すか、PR に未達の点として書けば足ります。
+dismissed_sites:
+- file: src-tauri/src/mux/session/pane/link_shadow.rs
+  line: 654
+  run_id: spec#1
+  reason: demoted
+- file: src-tauri/src/mux/session/pane/link_shadow.rs
+  line: 655
+  run_id: comprehensive#1
+  reason: duplicate of another finding
+dismissed_sites_dropped: []
+auto_fix:
+  loops_run: 0
+  applied_total: 0
+  termination: clean
+residual_critical_high: 0
+rework_required: false
+unreviewed_perspectives: []
+partially_reviewed_perspectives: []
+triage_filing:
+  executed: true
+  branch: report
+  filed: []
+  appended: []
+  duplicates_suppressed: []
+  report_path: tmp/sca-triage-mux-alt-screen-input-mode-restore-20261227T095357Z.md
+  failed_package: null
+  failure_reason: null
+  malformed_findings: []
+  listing_dropped_count: 0
+  unattempted_packages: []
+rework_cap: null
