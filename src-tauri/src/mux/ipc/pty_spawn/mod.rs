@@ -488,7 +488,7 @@ pub(in crate::mux) fn pty_reader_loop(
                         let alt_after = parser.screen().alternate_screen();
                         // vt100 0.16 reports OSC 0/2 titles via the Callbacks
                         // API; the TitleSink records the latest one per chunk.
-                        let title_changed = match parser.callbacks_mut().take_title() {
+                        let title_changed = match parser.take_title() {
                             Some(new_title) if !new_title.is_empty() => {
                                 let mut current = last_title.lock().unwrap();
                                 if Some(new_title.as_str()) != current.as_deref() {

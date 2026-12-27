@@ -62,7 +62,7 @@ pub(super) fn build_shadow_parser_snapshot(
         let screen = parser.screen();
         let (rows, cols) = screen.size();
         (
-            screen.contents_formatted(),
+            parser.screen_dump(),
             screen.alternate_screen(),
             (cols, rows),
         )
@@ -203,7 +203,7 @@ pub(super) async fn collect_reattach_data(
                             let screen = parser.screen();
                             let (rows, cols) = screen.size();
                             (
-                                screen.contents_formatted(),
+                                parser.screen_dump(),
                                 screen.alternate_screen(),
                                 (cols, rows),
                             )

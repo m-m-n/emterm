@@ -1,0 +1,54 @@
+task_id: task0001
+baseline_failures: []
+final_failures: []
+acceptance_tests:
+  AC-1:
+    tests:
+      - mux::ipc::handlers::tests::handle_request_pane_snapshot_restores_alt_screen_links
+      - mux::ipc::reattach::tests::collect_reattach_data_restores_alt_screen_links
+      - mux::ipc::reattach::tests::build_shadow_parser_snapshot_restores_alt_screen_links
+      - mux::session::pane::tests::resume_from_hidden_restores_alt_screen_links
+      - mux::session::pane::tests::capture_alt_state_then_from_restored_keeps_alt_screen_links
+    red_confirmed: true
+    red_reason: "all five failed before the routes annotated the dump: the linked cells were [] instead of the fixture's links"
+  AC-2:
+    tests:
+      - mux::session::pane::link_shadow::tests::ac2_removing_osc8_gives_the_formatted_contents_byte_for_byte
+      - mux::session::pane::link_shadow::tests::ac2_a_pane_without_osc8_dumps_the_formatted_contents
+      - mux::session::pane::link_shadow::tests::ac2_the_main_screen_dump_is_the_formatted_contents
+    red_confirmed: true
+    red_reason: "ac2_removing_osc8 failed with a plain-dump stub (premise 'annotated' false); the other two pin the unchanged plain output and passed with the stub"
+  AC-3:
+    tests:
+      - mux::session::pane::link_shadow::tests::ac3_cell_links_stay_correct_across_the_operations
+      - mux::session::pane::link_shadow::tests::ac3_mode_47_re_entry_keeps_the_links_of_the_retained_grid
+      - mux::session::pane::link_shadow::tests::ac3_mode_1049_re_entry_starts_from_an_empty_grid
+      - mux::session::pane::link_shadow::tests::ac3_cell_links_follow_a_resize
+      - mux::session::pane::link_shadow::tests::ac3_a_split_at_any_byte_position_gives_the_same_dump
+    red_confirmed: true
+    red_reason: "with a plain-dump stub the operations, mode 47, resize and split tests failed (no links in the dump); ac3_mode_1049_re_entry was added after the implementation and was not observed failing"
+  AC-4:
+    tests:
+      - mux::session::pane::link_shadow::tests::ac4_a_character_after_the_restore_has_the_original_link_state
+    red_confirmed: true
+    red_reason: "failed with a plain-dump stub: the restored client's linked cells differed from the original terminal's"
+  AC-5:
+    tests:
+      - mux::session::pane::link_shadow::tests::ac5_a_tracker_panic_leaves_the_main_parser_correct_and_the_dump_plain
+      - mux::session::pane::link_shadow::tests::ac5_links_come_back_after_mode_1049_or_ris_but_not_mode_47
+    red_confirmed: true
+    red_reason: "both failed with a stub whose injected panic did nothing: no warning was logged and no links came back"
+  AC-6:
+    tests:
+      - mux::session::pane::link_shadow::tests::ac6_an_excluded_link_is_not_tracked_and_closes_the_open_one
+      - mux::session::pane::link_shadow::tests::ac6_a_link_of_exactly_8_kib_is_tracked
+      - mux::session::pane::link_shadow::tests::ac6_an_annotated_dump_over_8_mib_is_replaced_by_the_plain_contents
+      - mux::session::pane::link_shadow::tests::ac6_links_that_no_cell_refers_to_leave_the_table
+      - mux::session::pane::link_shadow::tests::ac6_a_sweep_on_the_main_screen_keeps_the_links_of_the_alternate_grid
+      - mux::session::pane::link_shadow::tests::ac6_the_same_parameters_and_uri_share_one_entry
+    red_confirmed: true
+    red_reason: "all six failed with a plain-dump stub that tracked nothing"
+  AC-7:
+    tests: []
+    red_confirmed: false
+    red_reason: "verified by outcomes, not by a test: library suite, check without default features and cargo xwin check for x86_64-pc-windows-msvc all succeed; these checks also succeed without the change, so no red exists"

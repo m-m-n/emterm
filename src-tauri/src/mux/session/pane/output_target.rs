@@ -331,7 +331,7 @@ pub fn resume_pane_with_permit(
                     let parser = lock_shadow_parser(&pane.shadow_parser);
                     let alt = parser.screen().alternate_screen();
                     let screen_bytes = if alt || ring_wrapped {
-                        parser.screen().contents_formatted()
+                        parser.screen_dump()
                     } else {
                         Vec::new()
                     };
