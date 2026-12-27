@@ -1,0 +1,185 @@
+round: 2
+executed_at: '2026-12-27T19:17:49+09:00'
+scope:
+  review_mode: diff
+  base_commit: 42e44bbaec2d1f61dc51f2d4c490b21d478ab91d
+  head_commit: fcbda94839eb557aab77ca6133fd7a6ef13d0473
+  changed_files:
+  - src-tauri/src/mux/ipc/handlers/tests.rs
+  - src-tauri/src/mux/ipc/reattach/tests.rs
+  - src-tauri/src/mux/session/pane/handles.rs
+  - src-tauri/src/mux/session/pane/link_shadow.rs
+  - src-tauri/src/mux/session/pane/link_shadow/tests.rs
+  - src-tauri/src/mux/session/pane/tests.rs
+  - test-docs/mux-alt-screen-input-mode-restore/task0001.tests.yaml
+  deleted_files: []
+plan:
+  floor:
+  - comprehensive
+  - security
+  - spec
+  discretionary: []
+  cross_validation: false
+perspective_runs:
+- run_id: comprehensive#0
+  perspective: comprehensive
+  role: primary
+  source: agy
+  model: gemini-4-carbon
+  effort: high
+  status: skipped
+  skip_reason: rate_limited
+- run_id: security#0
+  perspective: security
+  role: primary
+  source: agy
+  model: gemini-4-carbon
+  effort: high
+  status: skipped
+  skip_reason: rate_limited
+- run_id: spec#0
+  perspective: spec
+  role: primary
+  source: agy
+  model: gemini-4-neon
+  effort: xhigh
+  status: skipped
+  skip_reason: rate_limited
+- run_id: comprehensive#1
+  perspective: comprehensive
+  role: primary
+  source: codex
+  model: gpt-6.3-astra
+  effort: high
+  status: completed
+- run_id: security#1
+  perspective: security
+  role: primary
+  source: codex
+  model: gpt-6.2-astra
+  effort: xhigh
+  status: completed
+- run_id: spec#1
+  perspective: spec
+  role: primary
+  source: codex
+  model: gpt-6.2-sol
+  effort: xhigh
+  status: completed
+- run_id: evaluator
+  role: evaluator
+  source: claude
+  status: completed
+findings:
+- stable_id: 134423a1d1790c60
+  severity: medium
+  category: spec
+  file: src-tauri/src/mux/session/pane/link_shadow.rs
+  line: 670
+  title: TS-5 のテストは application cursor が解除されたことを確かめていない
+  description: 'SPEC の AC-5 と TS-5 は、同じ端末コアに 2 つのスナップショットを続けて流し、2 つ目のあとで application
+    cursor も無効になったことを、term_core のモードアクションで確かめるよう求めています。application_cursor() は再生のたびに
+    enabled を false で初期化し、その回の再生で返ったアクションだけを見ます。ModeClient も前回の状態を持ちません。このため、2 つ目のスナップショットに
+    ESC[?1l が無く、解除のアクションが返らなくても、結果は false になりテストは通ります。
+
+
+    term_core は ESC[?1l を受けると、直前の状態に関係なく解除のアクション (0xFE, 1, 0) を積みます (crates/term_core/src/csi_dispatch.rs
+    の ESC[?…l の処理)。解除は観測できるので、テストで確かめられます。
+
+
+    実装の不具合ではありません。入力モードが無いときのダンプに ESC[?1l が入ることは、TS-7 の an_alt_screen_dump_appends_the_input_modes_to_the_formatted_contents
+    が固定のバイト列 NO_MODES との完全一致で確かめています。したがって、ダンプから ESC[?1l が消える退行は TS-7 で検出できます。不足しているのは、AC-5
+    が求める連続再生での確認です。マウス通知、bracketed paste、application keypad の判定は前回の状態を引き継ぐ端末で行っており、この問題はありません。'
+  suggestion: 'ModeClient に application_cursor: bool を持たせ、application_cursor() は最後の
+    DECCKM アクションを Option<bool> で返す形にします。replay では Some のときだけ保持した値を更新し、その値を InputModes
+    に入れます。こうすると、2 つ目のスナップショットで解除のアクションが返らない場合に、1 つ目の true が残って TS-5 が失敗します。term_core
+    と実装の変更は不要です。'
+  reproduction: null
+  reproduction_alternates: []
+  reproduction_overflow: false
+  sources:
+  - codex:spec
+  confidence: 90
+  resolution: unresolved
+  resolution_reason: 'medium severity: outside the R4 auto-fix candidate gate (critical/high
+    only)'
+- stable_id: f03bc6d3019a133f
+  severity: medium
+  category: spec
+  file: src-tauri/src/mux/session/pane/link_shadow/tests.rs
+  line: 707
+  title: TS-7 のリンク付きのケースは、ダンプ本体のバイト一致を確かめていない
+  description: 'SPEC の FR7、AC-7、TS-7 は、OSC 8 リンクがある代替画面でも、末尾の入力モードの制御列を除いた部分が現状のダンプとバイト単位で一致することを求めています。a_linked_alt_screen_dump_appends_the_input_modes_after_the_osc8_state
+    は、末尾が OPEN_A であることを確かめたあと、without_osc8 で OSC 8 をすべて除いてから contents_formatted()
+    と比べます。このため、先頭の OSC 8 終了列や、リンク文字の直前の OSC 8 が欠けたり位置がずれたりしても、このテストは通ります。
+
+
+    実装の不具合ではありません。ShadowParser::screen_dump は LinkTracker::screen_dump の戻り値をそのまま使い、末尾に制御列を加えるだけです。LinkTracker
+    の本体は今回の差分で変わっていないため、FR7 は満たされています。画面内のリンクが欠ける退行は、同じファイルの ac2_removing_osc8_gives_the_formatted_contents_byte_for_byte
+    と ac3_cell_links_stay_correct_across_the_operations が、再生後のセルのリンクを元の端末と比べて検出します。不足しているのは、リンク付きのダンプのバイト列そのものを固定する確認です。'
+  suggestion: リンク付きの 2 つのケースで、期待値を OSC 8 込みで組み立てて完全一致で比べます。この入力では、CLOSE、contents_formatted()
+    の "link" の直前に OPEN_A を入れたもの、OPEN_A、suffix の順につないだバイト列が期待値になります。screen_dump() 全体をこれと比べれば、without_osc8
+    と ends_with の確認は要りません。
+  reproduction: null
+  reproduction_alternates: []
+  reproduction_overflow: false
+  sources:
+  - codex:spec
+  confidence: 85
+  resolution: unresolved
+  resolution_reason: 'medium severity: outside the R4 auto-fix candidate gate (critical/high
+    only)'
+evaluation:
+  round_summary: 'critical / high の指摘は無く、medium が 2 件です。どちらも spec#1 が報告したテストの確認不足で、コードを読んで事実だと確かめました。実装の不具合は見つかりませんでした。
+
+
+    comprehensive#1 の medium 1 件 (handles.rs:267) は no realistic occurrence として外しました。無効なマウスモードの解除列がダンプに入らないこと、そのためスクロールバックに残る有効化の列が効いたままになることは事実です。ただし、通常画面でマウス通知を有効にし、代替画面の中で解除し、有効化の列がスクロールバックに残っている間に復元する、という条件が重なる必要があります。今回の変更より前からある動作で、退行でもありません。SPEC
+    の Assumptions A2 と task0001 の Out of Scope も、この条件を対象外と明記しています。
+
+
+    前回の未解決の指摘 5011c0d0db7e9c98 (application keypad の確かめ方が SPEC と合わない) は、SPEC の AC-1〜AC-5、FR5、A6
+    の改訂で解消しています。現在のテストの確かめ方は改訂後の文言と一致するため、findings には入れていません。
+
+
+    観点ごとの確認状況:
+
+    - comprehensive: corroborated。報告された動作は事実と確認し、発生条件と SPEC の対象範囲から外しました。ほかの問題は見つかりませんでした。制御列は代替画面のときだけ末尾に付き、スナップショットの組み立てはダンプをそのまま運びます。
+
+    - security: corroborated。追加されるのは vt100 が自身の状態から作る制御列だけで、ペインの出力の文字列は入りません。指摘なしの結果と一致します。
+
+    - spec: corroborated。報告された 2 件を確認しました。FR1〜FR7 の実装に不足は見つかりませんでした。
+
+
+    comprehensive#0、security#0、spec#0 は rate_limited で skipped のため、評価対象の指摘はありません。テストは実行しておらず、成否は
+    test-docs の記録 (final_failures が空) によります。レビュー出力に指示の埋め込みは見つかりませんでした。'
+  recommended_action: complete
+  action_rationale: critical / high の残件が無く、実装は SPEC の方式どおりです。残る medium 2 件はテストの確認不足で、想定される退行の主なもの
+    (ESC[?1l の欠落、画面内のリンクの欠落) は別のテストで検出できます。作り直しや再レビューは要りません。どちらもテストだけの小さな修正で直せます。この場で直さない場合は、AC-5
+    の application cursor と AC-7 のリンク付きのケースについて、テストの確認が一部足りないことを PR に書いてください。
+dismissed_sites:
+- file: src-tauri/src/mux/session/pane/handles.rs
+  line: 267
+  run_id: comprehensive#1
+  reason: no realistic occurrence
+dismissed_sites_dropped: []
+auto_fix:
+  loops_run: 0
+  applied_total: 0
+  termination: clean
+residual_critical_high: 0
+rework_required: false
+unreviewed_perspectives: []
+partially_reviewed_perspectives: []
+triage_filing:
+  executed: true
+  branch: report
+  filed: []
+  appended: []
+  duplicates_suppressed: []
+  report_path: tmp/sca-triage-mux-alt-screen-input-mode-restore-20261227T101720Z.md
+  failed_package: null
+  failure_reason: null
+  malformed_findings: []
+  listing_dropped_count: 0
+  unattempted_packages: []
+rework_cap: null
