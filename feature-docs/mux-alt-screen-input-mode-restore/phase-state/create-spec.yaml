@@ -1,0 +1,76 @@
+schema_version: 1
+feature: mux-alt-screen-input-mode-restore
+phase: create-spec
+status: initialized
+generation: 1
+base_revision: 55995bcb5c3bc6650a3c12063a184248143a4323
+last_input_digest: null
+active_request_id: null
+packets:
+  create-spec-q0001:
+    status: answered
+    issued_at: '2026-12-27T18:33:58+09:00'
+    questions:
+    - question_id: q-stale-mouse-mode
+      status: answered
+    - question_id: q-unsupported-modes
+      status: answered
+    - question_id: q-main-buffer
+      status: answered
+    - question_id: q-placement
+      status: answered
+    - question_id: q-design-step
+      status: answered
+answers:
+  q-stale-mouse-mode:
+    packet_id: create-spec-q0001
+    answered_at: '2026-12-27T18:33:58+09:00'
+    source: batch-codex-consultation
+    answer_mode: single_select
+    selected_option_ids:
+    - append_only
+    freeform: null
+    normalized_answer: Codex 相談で append_only を推奨。通常画面で有効にしたマウスのモードを代替画面の中で解除した場合に古いモードが残る条件は確認できるが、実際に起きた事例が無いため、明示的な解除列は加えない。仮定として記録
+  q-unsupported-modes:
+    packet_id: create-spec-q0001
+    answered_at: '2026-12-27T18:33:58+09:00'
+    source: batch-codex-consultation
+    answer_mode: single_select
+    selected_option_ids:
+    - out_of_scope
+    freeform: null
+    normalized_answer: Codex 相談で out_of_scope を推奨。vt100 が保持しない 1004 と 1007、重ねて有効にした 1000/1002/1003 の個別の復元は対象外とする。仮定として記録
+  q-main-buffer:
+    packet_id: create-spec-q0001
+    answered_at: '2026-12-27T18:33:58+09:00'
+    source: batch-codex-consultation
+    answer_mode: single_select
+    selected_option_ids:
+    - alt_only
+    freeform: null
+    normalized_answer: Codex 相談で alt_only を推奨。入力モードを加えるのは代替画面のダンプだけとし、通常画面のダンプは変えない。仮定として記録
+  q-placement:
+    packet_id: create-spec-q0001
+    answered_at: '2026-12-27T18:33:58+09:00'
+    source: batch-codex-consultation
+    answer_mode: single_select
+    selected_option_ids:
+    - shadow_parser_dump
+    freeform: null
+    normalized_answer: Codex 相談で shadow_parser_dump を推奨。5 か所の呼び出し元が共通で使う ShadowParser::screen_dump に入れる。ホットアップグレード後の shadow parser にもモードが引き継がれる。仮定として記録
+  q-design-step:
+    packet_id: create-spec-q0001
+    answered_at: '2026-12-27T18:33:58+09:00'
+    source: batch-decision-table
+    answer_mode: single_select
+    selected_option_ids:
+    - skip
+    freeform: null
+    normalized_answer: batch-policies.yaml の create-spec.design-step=decide_autonomously。画面の見た目を変えないため skip
+worker_runs: []
+artifacts: []
+patches: []
+progress_fingerprint: null
+stale_redispatch_count: 0
+resolved_input_cache: {}
+last_error: null
