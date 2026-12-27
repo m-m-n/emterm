@@ -3,9 +3,9 @@ feature: mux-alt-screen-input-mode-restore
 phase: create-spec
 status: dispatching
 generation: 1
-base_revision: af39f12ff98ed60786b9e1db770c084ba5b8f088
-last_input_digest: sha256:bf67119e251c3e393081ee518caaa64f2fb6440de915667dd99e1c39f94f8235
-active_request_id: null
+base_revision: 3ca096c96460a84672147065e96d2da9f4f9f53c
+last_input_digest: sha256:59d7830c0004472ba0d35b52f693adad73765070b64a59b5cf726b461e8265c1
+active_request_id: create-spec-run-0005
 packets:
   create-spec-q0001:
     status: answered
@@ -136,6 +136,14 @@ worker_runs:
     src-tauri/src/mux/session/pane/link_shadow.rs: sha256:d2853bd2c6dba6976d146784aa9aade15ab36f0626d40a1119f02daf0276ec66
     crates/term_core/src/csi_dispatch.rs: sha256:ba4b8ee7b6d563beecef2580525c5741da3de4b26e86350369001007f8b0d8e1
   self_write_set: []
+- request_id: create-spec-run-0005
+  worker: spec-writer
+  status: dispatched
+  input_digest: sha256:59d7830c0004472ba0d35b52f693adad73765070b64a59b5cf726b461e8265c1
+  output_digest: null
+  dispatch_digest_inputs:
+    plugin:references/contracts/spec-writer-contract.md: sha256:1c79b0b5775e7b0757604d3bb54e2158a8551884ab403bc4ae28140f69dab1e9
+    plugin:references/templates/spec-document.md: sha256:a9a7c6c0e99228cfe7dd1c1cee215465167d488009e6748046e8ab26fd93b469
 artifacts:
 - path: feature-docs/mux-alt-screen-input-mode-restore/SPEC.md
   sha256: sha256:5d6dab6d11f5f27c55659dd708ec37be6418b9a5459d38ef38807e025c1c1b64
