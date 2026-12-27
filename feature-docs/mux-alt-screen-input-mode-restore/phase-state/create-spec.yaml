@@ -5,7 +5,7 @@ status: dispatching
 generation: 1
 base_revision: 9acacbdc2338252de75924eeb7b80c9d095fcc43
 last_input_digest: sha256:dc1618a8520d3d4456792e3393d426304cf9f68fd1f494eda3650787b26bf106
-active_request_id: create-spec-run-0002
+active_request_id: null
 packets:
   create-spec-q0001:
     status: answered
@@ -91,13 +91,18 @@ worker_runs:
   self_write_set: []
 - request_id: create-spec-run-0002
   worker: spec-writer
-  status: dispatched
+  status: completed
   input_digest: sha256:dc1618a8520d3d4456792e3393d426304cf9f68fd1f494eda3650787b26bf106
-  output_digest: null
+  output_digest: sha256:347afdcda14961c0f50b4fdc0c0c5cc647ad146887372630e78597f9d1e8e21f
   dispatch_digest_inputs:
     plugin:references/contracts/spec-writer-contract.md: sha256:1c79b0b5775e7b0757604d3bb54e2158a8551884ab403bc4ae28140f69dab1e9
     plugin:references/templates/spec-document.md: sha256:a9a7c6c0e99228cfe7dd1c1cee215465167d488009e6748046e8ab26fd93b469
-artifacts: []
+  self_write_set:
+  - feature-docs/mux-alt-screen-input-mode-restore/SPEC.md
+artifacts:
+- path: feature-docs/mux-alt-screen-input-mode-restore/SPEC.md
+  sha256: sha256:5d6dab6d11f5f27c55659dd708ec37be6418b9a5459d38ef38807e025c1c1b64
+  produced_by: create-spec-run-0002
 patches: []
 progress_fingerprint: null
 stale_redispatch_count: 0
