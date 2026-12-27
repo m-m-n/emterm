@@ -1,11 +1,11 @@
 schema_version: 1
 feature: mux-alt-screen-osc8-restore
 phase: rework
-status: dispatching
+status: completed
 generation: 1
 base_revision: 7dd1c63621cfb65ad7996577ac0a3d541b405ed2
 last_input_digest: sha256:e0bdc9b3837d0945471b1fd44ffa313a2c7e02d485390a13bb74425f901b1176
-active_request_id: rework-run-0001
+active_request_id: null
 packets: {}
 answers: {}
 worker_runs:
@@ -35,7 +35,11 @@ artifacts:
 - path: feature-docs/mux-alt-screen-osc8-restore/VERIFICATION.md
   sha256: sha256:c526d6b71396690786c65d71b0c52eb02438b8b2590440545d38f99764c05eb1
   produced_by: rework-run-0001
-patches: []
+patches:
+- patch_id: rework-p0001
+  status: applied
+  base_input_digest: sha256:e0bdc9b3837d0945471b1fd44ffa313a2c7e02d485390a13bb74425f901b1176
+  base_workflow_blob: cb99f43cf88bb7f1dabfa05342c7068a3600228d
 progress_fingerprint: null
 stale_redispatch_count: 0
 resolved_input_cache: {}
