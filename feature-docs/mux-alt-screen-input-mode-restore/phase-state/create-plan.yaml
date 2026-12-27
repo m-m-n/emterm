@@ -1,0 +1,17 @@
+schema_version: 1
+feature: mux-alt-screen-input-mode-restore
+phase: create-plan
+status: initialized
+generation: 1
+base_revision: 5628902a6da03c71a0389513d4ade1342274a376
+last_input_digest: null
+active_request_id: null
+packets: {}
+answers: {}
+worker_runs: []
+artifacts: []
+patches: []
+progress_fingerprint: null
+stale_redispatch_count: 0
+resolved_input_cache: {}
+last_error: null
