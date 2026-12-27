@@ -107,28 +107,26 @@ workflow:
   completed_at_commit: 0200585c6d82df9fce930ddb1e618086321bac99
 - id: verify
   status: in_progress
-  result: fail
-  round: 2
+  result: pass
+  round: 3
   passed_ids:
   - TS-1
   - TS-2
   - TS-3
   - TS-4
+  - TS-5
   - TS-6
+  - TS-7
   - TS-8
   - AC-1
   - AC-2
   - AC-3
   - AC-4
+  - AC-5
   - AC-6
-  verified_commit: 6a6a97f40db9b76f1a7e04edeeebc3d071c3f313
-  failed_items:
-  - id: TS-5
-    category: spec
-    note: テストは成功。ただし application cursor の解除は確かめられていない。テスト補助 application_cursor() が再生のたびに false から始まるため、2 つ目のスナップショットで解除のモードアクションが返らなくても通る（AC-5、レビュー指摘 134423a1d1790c60）。実装の不具合は見つかっていない
-  - id: TS-7
-    category: spec
-    note: テストは成功。ただし OSC 8 リンク付きの代替画面のダンプは OSC 8 を除いてから本体を比べているため、現状のダンプとのバイト単位の一致は確かめられていない（AC-7 / FR7、レビュー指摘 f03bc6d3019a133f）。実装の不具合は見つかっていない
+  - AC-7
+  verified_commit: f4986a0de9b3f189c889813c704f5283d63069b5
+  failed_items: []
 - id: retrospect
   status: pending
 tasks:
