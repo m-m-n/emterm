@@ -1,0 +1,92 @@
+feature: mux-alt-screen-osc8-restore
+collected_at: '2026-12-27T15:16:49+09:00'
+session_ids:
+- 01a2b5e8-8ad9-76c7-af87-a6f342762659
+- 01a2b5f6-2d3a-745b-ac29-8f47a3846da1
+- 01a2b601-22d5-75fe-b289-c810f8309d6e
+- 01a2b60c-90d5-772d-8e36-3b267d067e56
+- 01a2b619-58bd-7011-a402-be758de15608
+- 01a2b621-4f92-772b-922f-8fd173f92a65
+- 01a2b624-4093-772e-ac8b-6d10ebbae171
+signals:
+  review_critical_high: []
+  conflict_reworks: []
+  file_prediction_misses: []
+  verification_failures: []
+  discretionary_perspectives:
+  - perspective: license
+    reason: Cargo.toml と Cargo.lock に直接依存 vte を追加しているため
+  - perspective: vulnerability
+    reason: Cargo.toml と Cargo.lock を変更しているため
+  declined_findings: []
+  tier_decision:
+    tier: reduced
+    rationale: 事前調査を加えた最終の読みが「新しいロジックで複数のモジュールにまたがる」（スコア 2.06、確度 0.94）となったため、reduced とした。
+    bases:
+    - basis: description_only
+      score:
+        type: score
+        score: 2.32
+        confidence: 0.66
+        legend:
+          '0': 'Only a wording or rule-text change: no new logic, and no test change.'
+          '1': A rule addition combined with a test addition, or a small change spread across a few files together with a small test change.
+          '2': New logic, a change reaching across several modules, or a change to an external contract.
+          '3': 'A broad cross-cutting change: new files, new modules, a new dependency, or a change to the architecture.'
+        probabilities:
+          '0': 0.0
+          '1': 0.01
+          '2': 0.66
+          '3': 0.33
+      observed_at: '2026-12-27T14:11:14+09:00'
+    - basis: description_plus_code
+      score:
+        type: score
+        score: 2.06
+        confidence: 0.94
+        legend:
+          '0': 'Only a wording or rule-text change: no new logic, and no test change.'
+          '1': A rule addition combined with a test addition, or a small change spread across a few files together with a small test change.
+          '2': New logic, a change reaching across several modules, or a change to an external contract.
+          '3': 'A broad cross-cutting change: new files, new modules, a new dependency, or a change to the architecture.'
+        probabilities:
+          '0': 0.0
+          '1': 0.0
+          '2': 0.94
+          '3': 0.06
+      observed_at: '2026-12-27T14:12:37+09:00'
+    pre_survey_estimate:
+      files_expected:
+      - src-tauri/src/mux/session/pane/handles.rs
+      - src-tauri/src/mux/session/pane/mod.rs
+      - src-tauri/src/mux/ipc/pty_spawn/mod.rs
+      - src-tauri/src/mux/ipc/handlers/mod.rs
+      - src-tauri/src/mux/ipc/reattach.rs
+      - src-tauri/src/mux/session/pane/output_target.rs
+      - src-tauri/src/mux/ipc/pty_spawn/tests.rs
+      - src-tauri/src/mux/session/pane/tests.rs
+      changed_lines_approx: 350
+      new_functions_needed: true
+      new_files_needed: false
+      new_dependencies_needed: false
+      covering_tests_exist: true
+      spillover_modules:
+      - mux::ipc::pty_spawn
+      - mux::ipc::handlers
+      - mux::ipc::reattach
+      - mux::session::pane
+      - mux::upgrade
+      work_still_required: true
+      test_change_kind: new_behavior_tests
+      added_test_cases_approx: 6
+      body_change_kind: new_logic
+      change_containment: multiple_modules
+      caller_and_dependency_count: 11
+      changes_external_contract: false
+      changes_behavior: true
+follow_up_drafts: []
+lessons_candidates:
+- review で medium として未修正のまま残した 3 件のうち 2 件（CAN・SUB で途切れた OSC 8、参照されなくなったリンクの残留）が、次の verify で TS-10 の不合格になった。評価の時点で NFR1 と TS-10 に反すると書かれていた指摘は、重大度が medium でも verify の前に直せば、手戻りを 1 回減らせた可能性がある。
+- TS-10 に対応する既存のテストは通っていたが、登録数が 1024 以下であることしか確かめておらず、「記録が残らない」という条件を検証していなかった。
+- 事前調査は新しいファイルも依存の追加も不要と見積もったが、実際には link_shadow.rs の新設と、vte への直接依存の追加が必要になった。
+- verify で直した task0002 の差分には review を行っていない。

@@ -1,0 +1,141 @@
+schema_version: 1
+feature: mux-alt-screen-osc8-restore
+phase: create-spec
+status: completed
+generation: 1
+base_revision: e74eb65eacdb24599fa882b02cee8a10c2c6c873
+last_input_digest: sha256:04927707450a2dfc030c210734bd13679142acb65b24f987f8f24bd98e764b27
+active_request_id: null
+packets:
+  create-spec-q0001:
+    status: answered
+    issued_at: '2026-12-27T14:21:24+09:00'
+    questions:
+    - question_id: q-link-source
+      status: answered
+    - question_id: q-feed-scope
+      status: answered
+    - question_id: q-dump-block-scope
+      status: answered
+    - question_id: q-failure-handling
+      status: answered
+    - question_id: q-flag-cluster
+      status: answered
+    - question_id: q-design-step
+      status: answered
+answers:
+  q-link-source:
+    packet_id: create-spec-q0001
+    answered_at: '2026-12-27T14:21:24+09:00'
+    source: batch-codex-consultation
+    answer_mode: single_select
+    selected_option_ids:
+    - second_grid_embed
+    freeform: null
+    normalized_answer: Codex 相談 2 回で second_grid_embed を採用。vt100 のダンプを変えずに OSC 8 だけを差し込むため、文字・色・カーソルが現状と一致し、リンクの位置計算も同じ vt100 に揃う。overlay（term_core で追跡して上書き）は画面切替と右端の折り返しの扱いが vt100 と食い違い、force_redraw（一時リサイズ）はアプリの再描画に依存するため採らない。仮定として記録
+  q-feed-scope:
+    packet_id: create-spec-q0001
+    answered_at: '2026-12-27T14:21:24+09:00'
+    source: batch-codex-consultation
+    answer_mode: single_select
+    selected_option_ids:
+    - always_tokenize
+    freeform: null
+    normalized_answer: Codex 相談で always_tokenize を推奨。読み取りの途中で分かれた制御列を取りこぼさないため、通常画面の出力も字句解析し、リンク用グリッドへは代替画面の出力と画面切替・RIS だけを渡す。仮定として記録
+  q-dump-block-scope:
+    packet_id: create-spec-q0001
+    answered_at: '2026-12-27T14:21:24+09:00'
+    source: batch-codex-consultation
+    answer_mode: single_select
+    selected_option_ids:
+    - out_of_scope
+    freeform: null
+    normalized_answer: Codex 相談で out_of_scope を推奨。折り返し後の通常画面の復元（dump_block.rs）は対象外とし、別タスクの候補にする。仮定として記録
+  q-failure-handling:
+    packet_id: create-spec-q0001
+    answered_at: '2026-12-27T14:21:24+09:00'
+    source: batch-codex-consultation
+    answer_mode: single_select
+    selected_option_ids:
+    - plain_until_resync
+    freeform: null
+    normalized_answer: Codex 相談で plain_until_resync を推奨。リンク追跡の異常後は、?1049h または RIS で位置が揃うまでリンク無しのダンプを返す。仮定として記録
+  q-flag-cluster:
+    packet_id: create-spec-q0001
+    answered_at: '2026-12-27T14:21:24+09:00'
+    source: batch-codex-consultation
+    answer_mode: single_select
+    selected_option_ids:
+    - leave_out
+    freeform: null
+    normalized_answer: Codex は国旗の途中でリンクが変わる場合に差し込みを省く案を挙げた。実際に起きた事例が無いため、yagni の決まりに従い対象外とした。仮定として記録
+  q-design-step:
+    packet_id: create-spec-q0001
+    answered_at: '2026-12-27T14:21:24+09:00'
+    source: batch-decision-table
+    answer_mode: single_select
+    selected_option_ids:
+    - skip
+    freeform: null
+    normalized_answer: batch-policies.yaml の create-spec.design-step=decide_autonomously。画面の見た目を変えないため skip
+worker_runs:
+- request_id: create-spec-run-0001
+  worker: requirements-analyst
+  status: failed
+  input_digest: sha256:8b1ca2410d1c8bf697746fdaac5097cd1e31149981c0efeccc2034e44d679ef9
+  output_digest: null
+  dispatch_digest_inputs:
+    CLAUDE.md: sha256:05afe1b23d63c1c48dc84ed05626a2b75917462ef9345d314fc009cf6c948386
+    Cargo.toml: sha256:2298e42884286bdb7d80b31bade40fdcbcad1007e7be5f1f069b2880a6aeabfc
+    LICENSE: sha256:a8987fee7d477add12050301baac10d48ae16a56355dd778efbe17975fad40e4
+    package.json: sha256:fa07c577f43a93b258c57fff69d2c109264cbe711b0f8026d077f367a878e629
+    plugin:references/contracts/analyst-contract.md: sha256:3561accc050f278ee26c3e38c7d2af6a2134f50837a5be9e9552f8d3778e1f3a
+    src-tauri/Cargo.toml: sha256:6ada78342bb1be2e46ff4900829e17e851703f6e6cc90a55565d3a2508dbb6a6
+    src-tauri/src/mux/ipc/handlers/mod.rs: sha256:704d93a98427c88d53a2f098596481ca213f82440b2ae0f86801fc05b78c2be6
+    src-tauri/src/mux/ipc/pty_spawn/mod.rs: sha256:5356669d58d0f1437baea24e2e7e9c41c13c89eb494c60649eebd13ab9b07b13
+    src-tauri/src/mux/ipc/reattach.rs: sha256:fd0f997c1ee8891b57e78d2900956cc93ae197024c43b074e9262aea5d7427bf
+    src-tauri/src/mux/session/pane/handles.rs: sha256:5c3e8fe760d5cebc95cb99d0aaed6efed1ac41e8146e5f7e930df76409299651
+    src-tauri/src/mux/session/pane/mod.rs: sha256:3fcdb05e61940f8a2d9fa6eff331f8a4012bc579d12f4a1132e44655132d0fd9
+    src-tauri/src/mux/session/pane/output_target.rs: sha256:ca18ea1e04040848282d2dba4a080897f018653edeefe98b75d0591b7b92a9ec
+    src-tauri/src/mux/snapshot_bytes.rs: sha256:08f634117b07bf2f93c32be644f7d85bce878ac4c2bb4e55d2aa7861f959e46c
+    test/README.md: sha256:fc936a6f73c94072d2862e6e1387ed9c16968db11b1a5d8cbace03f4fe1ecf62
+- request_id: create-spec-run-0002
+  worker: requirements-analyst
+  status: completed
+  input_digest: sha256:337fffd8aef4ce75579d35ca0f6bb738988cb41b4880626ed510b2c4c479ce95
+  output_digest: sha256:8b703d202169a18fbe540936792631413eace7fe154211f19f3239eb69c1422b
+  dispatch_digest_inputs:
+    CLAUDE.md: sha256:05afe1b23d63c1c48dc84ed05626a2b75917462ef9345d314fc009cf6c948386
+    Cargo.toml: sha256:2298e42884286bdb7d80b31bade40fdcbcad1007e7be5f1f069b2880a6aeabfc
+    LICENSE: sha256:a8987fee7d477add12050301baac10d48ae16a56355dd778efbe17975fad40e4
+    package.json: sha256:fa07c577f43a93b258c57fff69d2c109264cbe711b0f8026d077f367a878e629
+    plugin:references/contracts/analyst-contract.md: sha256:3561accc050f278ee26c3e38c7d2af6a2134f50837a5be9e9552f8d3778e1f3a
+    src-tauri/Cargo.toml: sha256:6ada78342bb1be2e46ff4900829e17e851703f6e6cc90a55565d3a2508dbb6a6
+    src-tauri/src/mux/ipc/handlers/mod.rs: sha256:704d93a98427c88d53a2f098596481ca213f82440b2ae0f86801fc05b78c2be6
+    src-tauri/src/mux/ipc/pty_spawn/mod.rs: sha256:5356669d58d0f1437baea24e2e7e9c41c13c89eb494c60649eebd13ab9b07b13
+    src-tauri/src/mux/ipc/reattach.rs: sha256:fd0f997c1ee8891b57e78d2900956cc93ae197024c43b074e9262aea5d7427bf
+    src-tauri/src/mux/session/pane/handles.rs: sha256:5c3e8fe760d5cebc95cb99d0aaed6efed1ac41e8146e5f7e930df76409299651
+    src-tauri/src/mux/session/pane/mod.rs: sha256:3fcdb05e61940f8a2d9fa6eff331f8a4012bc579d12f4a1132e44655132d0fd9
+    src-tauri/src/mux/session/pane/output_target.rs: sha256:ca18ea1e04040848282d2dba4a080897f018653edeefe98b75d0591b7b92a9ec
+    src-tauri/src/mux/snapshot_bytes.rs: sha256:08f634117b07bf2f93c32be644f7d85bce878ac4c2bb4e55d2aa7861f959e46c
+    test/README.md: sha256:fc936a6f73c94072d2862e6e1387ed9c16968db11b1a5d8cbace03f4fe1ecf62
+  self_write_set: []
+- request_id: create-spec-run-0003
+  worker: spec-writer
+  status: completed
+  input_digest: sha256:04927707450a2dfc030c210734bd13679142acb65b24f987f8f24bd98e764b27
+  output_digest: sha256:478ab0ab1867a0e9d0a29af99535e1a11a0b57b3be8f19a10a8d8ae62423a1d1
+  dispatch_digest_inputs:
+    plugin:references/contracts/spec-writer-contract.md: sha256:1c79b0b5775e7b0757604d3bb54e2158a8551884ab403bc4ae28140f69dab1e9
+    plugin:references/templates/spec-document.md: sha256:a9a7c6c0e99228cfe7dd1c1cee215465167d488009e6748046e8ab26fd93b469
+  self_write_set:
+  - feature-docs/mux-alt-screen-osc8-restore/SPEC.md
+artifacts:
+- path: feature-docs/mux-alt-screen-osc8-restore/SPEC.md
+  sha256: sha256:34db16a68902954d44d1f5d278cfd9ef03100eec9e6028d02cf162f49ead73a7
+  produced_by: create-spec-run-0003
+patches: []
+progress_fingerprint: null
+stale_redispatch_count: 0
+resolved_input_cache: {}
+last_error: null

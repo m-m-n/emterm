@@ -71,7 +71,7 @@ fn seed_wrapped_diverging_ring_and_shadow(
     let shadow_dump = {
         let mut parser = pane.shadow_parser.lock().unwrap();
         parser.process(&pre);
-        parser.screen_mut().set_size(40, 80);
+        parser.resize(40, 80);
         parser.screen().contents_formatted()
     };
     (raw, segments, shadow_dump, (80u16, 40u16))
@@ -4027,4 +4027,44 @@ mod wait_composite {
         let err = handle_wait_agent_state(&msg, &mgr).await.unwrap_err();
         assert_eq!(err.kind, AgentApiErrorKind::Timeout);
     }
+}
+
+/// mux-alt-screen-osc8-restore TS-1 (AC-1): the pane snapshot request route
+/// restores every link of an alternate-screen pane.
+#[tokio::test]
+async fn handle_request_pane_snapshot_restores_alt_screen_links() {
+    use crate::mux::session::pane::link_shadow::oracle;
+
+    let mgr = Arc::new(Mutex::new(SessionManager::new()));
+    let (owned_tx, mut rx) = mpsc::channel::<PtyOutputChunk>(16);
+    let target: SharedOutputTarget =
+        Arc::new(StdMutex::new(PaneOutputTarget::Connected(owned_tx.clone())));
+    let session_id = {
+        let mut m = mgr.lock().await;
+        let sid = m.create_session("default".to_string());
+        let wid = m.create_window(sid, "shell".to_string()).unwrap();
+        add_pane(&mut m, sid, wid, 1, target.clone());
+        m.get_session(sid).unwrap().windows[&wid].panes[&1]
+            .shadow_parser
+            .lock()
+            .unwrap()
+            .process(oracle::ROUTE_FIXTURE);
+        sid
+    };
+
+    let req = MuxMessage {
+        msg_type: MessageType::RequestPaneSnapshot,
+        pane_id: 1,
+        payload: Vec::new(),
+    };
+    let mut deferred = DeferredOutputQueue::new();
+    handle_request_pane_snapshot(&req, session_id, &mgr, &owned_tx, &mut deferred, 10_000)
+        .await
+        .expect("handle_request_pane_snapshot");
+
+    let chunk = rx.try_recv().expect("snapshot chunk expected");
+    assert_eq!(
+        oracle::linked_cells_of_payload(&chunk.data),
+        oracle::route_fixture_cells()
+    );
 }

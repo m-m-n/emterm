@@ -1,0 +1,51 @@
+task_id: task0002
+baseline_failures: []
+final_failures: []
+acceptance_tests:
+  AC-1:
+    tests:
+      - mux::session::pane::link_shadow::tests::task0002_ac1_an_osc8_cut_after_the_second_separator_is_not_tracked
+      - mux::session::pane::link_shadow::tests::task0002_ac1_a_split_cut_osc8_gives_the_same_dump
+      - mux::session::pane::link_shadow::tests::ac6_an_excluded_link_is_not_tracked_and_closes_the_open_one
+    red_confirmed: true
+    red_reason: "before the change the cut link was tracked (count 2, expected 1; the excluded-link test linked the next character to https://x/). The split test passed before the change: whole and split input gave the same wrong dump"
+  AC-2:
+    tests:
+      - mux::session::pane::link_shadow::tests::task0002_ac2_a_cut_before_the_second_separator_changes_nothing
+      - mux::session::pane::link_shadow::tests::task0002_ac2_a_link_after_a_cut_osc8_is_tracked
+      - mux::session::pane::link_shadow::tests::task0002_ac2_a_split_harmless_cut_gives_the_same_dump
+    red_confirmed: false
+    red_reason: "no failure observed: these pin behaviour that already held before the change"
+  AC-3:
+    tests:
+      - mux::session::pane::link_shadow::tests::task0002_ac3_links_leave_the_table_with_the_operation_that_frees_them
+      - mux::session::pane::link_shadow::tests::task0002_ac3_a_mode_1049_switch_removes_the_links_of_the_cleared_grid
+      - mux::session::pane::link_shadow::tests::task0002_ac3_a_resize_removes_the_links_it_cuts_off
+      - mux::session::pane::link_shadow::tests::task0002_ac3_tracker_recovery_empties_the_table
+      - mux::session::pane::link_shadow::tests::task0002_ac3_closing_a_link_whose_cells_were_erased_removes_it
+      - mux::session::pane::link_shadow::tests::task0002_ac3_a_link_of_the_main_screen_only_is_removed_on_close
+    red_confirmed: true
+    red_reason: "all six failed before the change: the tracked link count stayed at 1 or 2 after the freeing operation"
+  AC-4:
+    tests:
+      - mux::session::pane::link_shadow::tests::task0002_ac4_the_open_link_stays_without_any_cell
+      - mux::session::pane::link_shadow::tests::task0002_ac4_the_retained_alternate_grid_keeps_its_links
+    red_confirmed: false
+    red_reason: "no failure of the pinned behaviour observed: it already held before the change. The retained-grid test did fail then, only on its count assertion after a second link was closed on the main screen, which is the removal of AC-3"
+  AC-5:
+    tests:
+      - mux::session::pane::link_shadow::tests::task0002_ac5_a_removed_link_number_is_not_given_to_a_new_link
+    red_confirmed: true
+    red_reason: "failed before the change, and again with prompt removal plus the list of free numbers: the erased cell that received the combining character was linked to https://example.com/b"
+  AC-6:
+    tests:
+      - mux::session::pane::link_shadow::tests::task0002_ac6_no_sweep_runs_while_no_link_is_tracked
+      - mux::session::pane::link_shadow::tests::task0002_ac6_plain_text_on_the_main_screen_runs_no_sweep
+      - mux::session::pane::link_shadow::tests::task0002_ac6_a_chunk_or_a_resize_runs_at_most_one_sweep
+      - mux::session::pane::link_shadow::tests::task0002_ac6_the_size_triggered_sweep_still_runs_inside_one_chunk
+    red_confirmed: false
+    red_reason: "no failure observed: with only the test counter added, the upper bounds and the size-triggered sweep already held. They bound the sweeps the change adds"
+  AC-7:
+    tests: []
+    red_confirmed: false
+    red_reason: "verified by outcomes: library suite, check without default features and cargo xwin check for x86_64-pc-windows-msvc succeed; these also succeed without the change, so no red exists"

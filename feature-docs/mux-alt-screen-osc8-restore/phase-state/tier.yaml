@@ -1,0 +1,66 @@
+schema_version: 2
+feature: mux-alt-screen-osc8-restore
+tier: reduced
+bases:
+- basis: description_only
+  score:
+    type: score
+    score: 2.32
+    confidence: 0.66
+    legend:
+      '0': 'Only a wording or rule-text change: no new logic, and no test change.'
+      '1': A rule addition combined with a test addition, or a small change spread across a few files together with a small test change.
+      '2': New logic, a change reaching across several modules, or a change to an external contract.
+      '3': 'A broad cross-cutting change: new files, new modules, a new dependency, or a change to the architecture.'
+    probabilities:
+      '0': 0.0
+      '1': 0.01
+      '2': 0.66
+      '3': 0.33
+  observed_at: '2026-12-27T14:11:14+09:00'
+- basis: description_plus_code
+  score:
+    type: score
+    score: 2.06
+    confidence: 0.94
+    legend:
+      '0': 'Only a wording or rule-text change: no new logic, and no test change.'
+      '1': A rule addition combined with a test addition, or a small change spread across a few files together with a small test change.
+      '2': New logic, a change reaching across several modules, or a change to an external contract.
+      '3': 'A broad cross-cutting change: new files, new modules, a new dependency, or a change to the architecture.'
+    probabilities:
+      '0': 0.0
+      '1': 0.0
+      '2': 0.94
+      '3': 0.06
+  observed_at: '2026-12-27T14:12:37+09:00'
+pre_survey_estimate:
+  files_expected:
+  - src-tauri/src/mux/session/pane/handles.rs
+  - src-tauri/src/mux/session/pane/mod.rs
+  - src-tauri/src/mux/ipc/pty_spawn/mod.rs
+  - src-tauri/src/mux/ipc/handlers/mod.rs
+  - src-tauri/src/mux/ipc/reattach.rs
+  - src-tauri/src/mux/session/pane/output_target.rs
+  - src-tauri/src/mux/ipc/pty_spawn/tests.rs
+  - src-tauri/src/mux/session/pane/tests.rs
+  changed_lines_approx: 350
+  new_functions_needed: true
+  new_files_needed: false
+  new_dependencies_needed: false
+  covering_tests_exist: true
+  spillover_modules:
+  - mux::ipc::pty_spawn
+  - mux::ipc::handlers
+  - mux::ipc::reattach
+  - mux::session::pane
+  - mux::upgrade
+  work_still_required: true
+  test_change_kind: new_behavior_tests
+  added_test_cases_approx: 6
+  body_change_kind: new_logic
+  change_containment: multiple_modules
+  caller_and_dependency_count: 11
+  changes_external_contract: false
+  changes_behavior: true
+decided_at: '2026-12-27T14:12:37+09:00'

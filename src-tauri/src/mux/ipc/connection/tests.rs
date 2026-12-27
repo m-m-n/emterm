@@ -2983,7 +2983,7 @@ fn wrapped_diverging_pane_fixture(
         // about this resize (mirrors the attribution-correction scenario
         // `build_snapshot_bytes_for_ring_uses_current_dims_even_when_it_
         // differs_from_the_last_ring_segment` documents).
-        parser.screen_mut().set_size(40, 80);
+        parser.resize(40, 80);
         parser.screen().contents_formatted()
     };
     let current_dims = (80u16, 40u16);

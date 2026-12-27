@@ -43,7 +43,7 @@ fn seed_diverging_wrapped_pane(
     let shadow_dump = {
         let mut parser = pane.shadow_parser.lock().unwrap();
         parser.process(&pre);
-        parser.screen_mut().set_size(40, 80);
+        parser.resize(40, 80);
         parser.screen().contents_formatted()
     };
     (raw, segments, shadow_dump, (80u16, 40u16))
@@ -1491,5 +1491,65 @@ async fn collect_reattach_data_decides_the_construct_outside_both_exclusions() {
     assert!(
         free,
         "the decider must run with neither the capture exclusion nor the boundary exclusion held"
+    );
+}
+
+/// mux-alt-screen-osc8-restore TS-2 (AC-1): the reattach route restores every
+/// link of an alternate-screen pane.
+#[tokio::test]
+async fn collect_reattach_data_restores_alt_screen_links() {
+    use crate::mux::session::pane::link_shadow::oracle;
+
+    let mgr = Arc::new(tokio::sync::Mutex::new(SessionManager::new()));
+    let (new_tx, _new_rx) = mpsc::channel::<PtyOutputChunk>(16);
+    let (title_tx, _title_rx) = mpsc::channel(16);
+    let (kick_tx, _kick_rx) = tokio::sync::oneshot::channel();
+    let target: SharedOutputTarget = Arc::new(StdMutex::new(PaneOutputTarget::Connected(
+        mpsc::channel(16).0,
+    )));
+    let session_id = {
+        let mut m = mgr.lock().await;
+        let sid = m.create_session("default".to_string());
+        let wid = m.create_window(sid, "shell".to_string()).unwrap();
+        let pane = make_test_pane_with_target(1, target);
+        pane.shadow_parser
+            .lock()
+            .unwrap()
+            .process(oracle::ROUTE_FIXTURE);
+        m.get_session_mut(sid)
+            .unwrap()
+            .windows
+            .get_mut(&wid)
+            .unwrap()
+            .add_pane(pane);
+        sid
+    };
+
+    let data =
+        collect_reattach_data(&mgr, session_id, &new_tx, &title_tx, kick_tx, true, 10_000).await;
+
+    let (_, snapshot, segments) = &data[0];
+    let payload = crate::mux::session::pane::encode_snapshot_segments(snapshot, segments);
+    assert_eq!(
+        oracle::linked_cells_of_payload(&payload),
+        oracle::route_fixture_cells()
+    );
+}
+
+/// mux-alt-screen-osc8-restore AC-1: the other reattach dump
+/// (`build_shadow_parser_snapshot`) restores the links too.
+#[test]
+fn build_shadow_parser_snapshot_restores_alt_screen_links() {
+    use crate::mux::session::pane::link_shadow::oracle;
+
+    let parser: SharedShadowParser = Arc::new(StdMutex::new(new_shadow_parser(24, 80)));
+    parser.lock().unwrap().process(oracle::ROUTE_FIXTURE);
+
+    let (snapshot, segments) = build_shadow_parser_snapshot(&parser, b"", &[]);
+
+    let payload = crate::mux::session::pane::encode_snapshot_segments(&snapshot, &segments);
+    assert_eq!(
+        oracle::linked_cells_of_payload(&payload),
+        oracle::route_fixture_cells()
     );
 }

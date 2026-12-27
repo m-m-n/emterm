@@ -1,0 +1,348 @@
+schema_version: 1
+feature: mux-alt-screen-osc8-restore
+created: '2026-12-27'
+base_branch: main
+goal: |
+  # mux: ウィンドウ切替後に alt-screen アプリの OSC 8 リンクが失われる
+
+  ## 現象 (必須)
+
+  mux のウィンドウを切り替えて alt-screen のアプリに戻ると、OSC 8 で出力されたリンクがただの文字になり、ホバーもクリックもできない。アプリがその箇所を描き直すとリンクに戻る。
+
+  ## 再現手順 (必須)
+
+  1. eMterm の mux で、Claude Code をフルスクリーン表示（`"tui": "fullscreen"`）で起動する
+  2. OSC 8 のリンクを含む出力を表示させ、リンクになっていることを確認する
+  3. mux の別ウィンドウに切り替え、元のウィンドウに戻る
+  4. 同じリンクにマウスを重ねる
+
+  `vt100` 0.16.2 と `term_core` だけの小さなプログラムでも確認済み。alt-screen で OSC 8 付きの文字を出力し、`contents_formatted()` の結果を `build_snapshot_bytes` の alt-screen 用と同じ並びで `reset_and_replay_segments` に渡すと、文字は復元されるがセルの `hyperlink_id` が 0 になる。
+
+  ## 期待する挙動 (必須)
+
+  復元直後から、切替前と同じ文字範囲が同じ URI のリンクとして働く。
+
+  ## 完了の定義 (必須)
+
+  - [ ] 再現手順で現象が起きない
+  - [ ] 再発を検出するテストがある
+  - [ ] ウィンドウ切替・再アタッチ・非表示からの復帰の 3 経路で、alt-screen ペインの OSC 8 リンクが復元される
+  - [ ] 復元後の文字・色・カーソル位置が現状から変わらない
+
+  ## 該当箇所 (任意)
+
+  - `src-tauri/src/mux/snapshot_bytes.rs` — `build_snapshot_bytes_with_layout`（復元データの組み立て）
+  - `src-tauri/src/mux/ipc/handlers/mod.rs:568` — ウィンドウ切替
+  - `src-tauri/src/mux/ipc/reattach.rs:206` — 再アタッチ
+  - `src-tauri/src/mux/session/pane/output_target.rs:334` — 非表示からの復帰
+  - `src-tauri/src/mux/session/pane/mod.rs:894` — hot-upgrade の引き継ぎ（`capture_alt_state`）
+  - `src-tauri/src/mux/snapshot_bytes/dump_block.rs` — スクロールバックが上限を超えた main-buffer ペインの復元。同じ `contents_formatted()` の出力で画面を上書きする（リンクが消えるかは未確認）
+
+  原因: デーモンが画面の写しに使う `vt100` は OSC 8 を解釈せず、セルにリンク情報を持たない。alt-screen 中の出力はスクロールバックにも書かれないため、リンク情報がどこからも復元されない。
+
+  修正案:
+
+  - A（推奨）: デーモンでも alt-screen の出力を `term_core` で解析し、OSC 8 を含めて画面を書き出す。デーモンの CPU とメモリの使用量が増える
+  - B: 切替時に端末サイズを一時的に変え、アプリに描き直させる。画面がちらつき、復元がアプリの対応に依存する
+
+  ## 実害・発生条件 (任意)
+
+  - mux 上で、OSC 8 を出力する alt-screen アプリを動かし、ウィンドウを切り替えたときに発生する
+parent_branch: em-workflow/mux-alt-screen-osc8-restore/integration
+tier: reduced
+tier_decision:
+  by: orchestrator
+  confidence:
+    description_only:
+      '0': 0.0
+      '1': 0.01
+      '2': 0.66
+      '3': 0.33
+    description_plus_code:
+      '0': 0.0
+      '1': 0.0
+      '2': 0.94
+      '3': 0.06
+  at: '2026-12-27T14:12:37+09:00'
+  reductions:
+  - REQUIREMENTS.md
+  - design
+  - IMPLEMENTATION.md
+project:
+  license: MIT
+  design_system:
+    kind: none
+    paths: []
+  components:
+    main:
+      language: rust
+      build_command: CARGO_TARGET_DIR=src-tauri/target cargo check --manifest-path src-tauri/Cargo.toml
+      test_command: CARGO_TARGET_DIR=src-tauri/target cargo test --manifest-path src-tauri/Cargo.toml --lib
+      format_command: ''
+      e2e_test_command: ''
+workflow:
+- id: create-spec
+  artifacts:
+  - SPEC.md
+  status: completed
+  completed_at_commit: 8f6b50c2415b211e0a8b51557dcc0be7395c1efa
+- id: design
+  artifacts:
+  - DESIGN.md
+  - design/
+  status: skipped
+  skipped_reason: 画面の見た目を変えないため（reduced tier）
+- id: create-plan
+  artifacts:
+  - VERIFICATION.md
+  - THREAT-MODEL.md
+  - tasks/
+  status: completed
+  completed_at_commit: ab0ddb233ee462d2a68000c274debc339ba76b48
+- id: implement
+  status: completed
+  base_commit: f9e702e41b13685dfff7333e84e0bf7d0a644db4
+  completed_at_commit: 4a21618a80387d04e8cd0a47d89de8f140aa327a
+- id: review
+  status: completed
+  completed_at_commit: 6acd06bddb4bcac80c9fa286dd2eb024b70ed586
+- id: verify
+  status: completed
+  completed_at_commit: 5c9397b1115957d9fe3053e51260548a275c35f9
+  result: pass
+  round: 2
+  passed_ids:
+  - TS-1
+  - TS-2
+  - TS-3
+  - TS-4
+  - TS-5
+  - TS-6
+  - TS-7
+  - TS-8
+  - TS-9
+  - TS-10
+  - TS-11
+  - TS-12
+  - TS-13
+  - AC-1
+  - AC-2
+  - AC-3
+  - AC-4
+  - AC-5
+  - AC-6
+  - AC-7
+  - AC-8
+  - AC-9
+  verified_commit: 5c9397b1115957d9fe3053e51260548a275c35f9
+  failed_items: []
+- id: retrospect
+  status: completed
+  completed_at_commit: 0068760f9165fd240f81000f769a9c9957ba4a31
+tasks:
+  task0001:
+    title: Restore OSC 8 links in the alt-screen dump
+    plan: tasks/task0001.md
+    files:
+    - src-tauri/src/mux/session/pane/link_shadow.rs
+    - src-tauri/src/mux/session/pane/link_shadow/tests.rs
+    - src-tauri/Cargo.toml
+    - Cargo.lock
+    - src-tauri/src/mux/session/pane/handles.rs
+    - src-tauri/src/mux/session/pane/mod.rs
+    - src-tauri/src/mux/session/pane/output_target.rs
+    - src-tauri/src/mux/session/pane/tests.rs
+    - src-tauri/src/mux/ipc/handlers/mod.rs
+    - src-tauri/src/mux/ipc/handlers/tests.rs
+    - src-tauri/src/mux/ipc/reattach.rs
+    - src-tauri/src/mux/ipc/reattach/tests.rs
+    - src-tauri/src/mux/ipc/connection/tests.rs
+    - src-tauri/src/mux/ipc/pty_spawn/mod.rs
+    - src-tauri/src/mux/ipc/pty_spawn/tests.rs
+    - src-tauri/src/mux/ipc/pty_spawn/tests/altscreen_split_read.rs
+    - src-tauri/src/mux/upgrade/tests.rs
+    skills:
+    - backend-impl
+    domains:
+    - concurrency
+    - input-handling
+    complexity: high
+    requirements:
+    - FR1
+    - FR2
+    - FR3
+    - FR4
+    - FR5
+    - FR6
+    - FR7
+    - FR8
+    - NFR1
+    - NFR2
+    - NFR3
+    status: merged
+    notes: null
+    branch: em-workflow/mux-alt-screen-osc8-restore/task0001
+  task0002:
+    title: Exclude cut OSC 8 links and remove unused links promptly
+    plan: tasks/task0002.md
+    files:
+    - src-tauri/src/mux/session/pane/link_shadow.rs
+    - src-tauri/src/mux/session/pane/link_shadow/tests.rs
+    skills:
+    - backend-impl
+    domains:
+    - input-handling
+    complexity: high
+    requirements:
+    - NFR1
+    - NFR3
+    status: merged
+    notes: null
+    branch: em-workflow/mux-alt-screen-osc8-restore/task0002
+    provenance:
+      source: verify
+      source_ids:
+      - TS-10
+      review_round: null
+review:
+  status: completed
+  rounds_completed: 1
+  plan:
+    floor: [comprehensive, security, performance, architecture, spec]
+    discretionary:
+    - perspective: license
+      reason: Cargo.toml と Cargo.lock に直接依存 vte を追加しているため
+    - perspective: vulnerability
+      reason: Cargo.toml と Cargo.lock を変更しているため
+    cross_validation: true
+  perspectives:
+    comprehensive: completed
+    security: completed
+    performance: completed
+    architecture: completed
+    spec: completed
+    license: completed
+    vulnerability: skipped
+  residual_critical_high: 0
+  needs_rework: false
+requirements:
+  FR1:
+    title: ウィンドウ切替後のリンク復元
+    status: ok
+    tbd_reason: null
+    excluded_reason: null
+    tasks:
+    - task0001
+    tests:
+    - TS-1
+  FR2:
+    title: 再アタッチ後のリンク復元
+    status: ok
+    tbd_reason: null
+    excluded_reason: null
+    tasks:
+    - task0001
+    tests:
+    - TS-2
+  FR3:
+    title: 非表示からの復帰後のリンク復元
+    status: ok
+    tbd_reason: null
+    excluded_reason: null
+    tasks:
+    - task0001
+    tests:
+    - TS-3
+  FR4:
+    title: ホットアップグレード後のリンク復元
+    status: ok
+    tbd_reason: null
+    excluded_reason: null
+    tasks:
+    - task0001
+    tests:
+    - TS-4
+  FR5:
+    title: リンク位置の追跡
+    status: ok
+    tbd_reason: null
+    excluded_reason: null
+    tasks:
+    - task0001
+    tests:
+    - TS-1
+    - TS-2
+    - TS-3
+    - TS-4
+    - TS-7
+  FR6:
+    title: 文字・色・カーソルの不変
+    status: ok
+    tbd_reason: null
+    excluded_reason: null
+    tasks:
+    - task0001
+    tests:
+    - TS-5
+    - TS-6
+  FR7:
+    title: リンクの開閉状態の引き継ぎ
+    status: ok
+    tbd_reason: null
+    excluded_reason: null
+    tasks:
+    - task0001
+    tests:
+    - TS-8
+  FR8:
+    title: 追跡できないときの扱い
+    status: ok
+    tbd_reason: null
+    excluded_reason: null
+    tasks:
+    - task0001
+    tests:
+    - TS-9
+    - TS-10
+  NFR1:
+    title: リンク追跡の上限
+    status: ok
+    tbd_reason: null
+    excluded_reason: null
+    tasks:
+    - task0001
+    - task0002
+    tests:
+    - TS-10
+    - TS-12
+    - TS-13
+  NFR2:
+    title: 異常の隔離
+    status: ok
+    tbd_reason: null
+    excluded_reason: null
+    tasks:
+    - task0001
+    tests:
+    - TS-9
+  NFR3:
+    title: 既存の試験と対象環境
+    status: ok
+    tbd_reason: null
+    excluded_reason: null
+    tasks:
+    - task0001
+    - task0002
+    tests:
+    - TS-11
+batch:
+  review_rework_count: 0
+  review_rework:
+    finding_counts: {}
+  verify_rework:
+    rounds: 1
+    failed_id_counts:
+      TS-10: 1
+  infra_resume:
+    rounds: 0
+    cap: 2

@@ -16,6 +16,7 @@ use crate::pty::passthrough_scanner::PassthroughScanner;
 use crate::pty::visibility::{HIDDEN_PASSTHROUGH_CAPACITY_MUX, RawPassthroughBuffer};
 
 mod handles;
+pub(in crate::mux) mod link_shadow;
 mod output_capture;
 mod output_queue;
 mod output_target;
@@ -633,7 +634,7 @@ impl MuxPane {
 
                 let mut parser = lock_shadow_parser(shadow_parser);
                 let resized = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    parser.screen_mut().set_size(rows, cols);
+                    parser.resize(rows, cols);
                 }));
                 if resized.is_err() {
                     // vt100 panicked mid-resize; its internal state may
@@ -863,13 +864,13 @@ impl MuxPane {
     /// Capture this pane's alternate-screen state for the hot-upgrade
     /// handoff document (mux-hot-upgrade-alt-screen task0002, SPEC FR5/FR7/
     /// FR8): `(alt_screen, dump)`, where `dump` is the shadow parser's
-    /// formatted alternate-screen contents when `alt_screen` is true, empty
-    /// otherwise.
+    /// alternate-screen dump (formatted contents plus OSC 8 links) when
+    /// `alt_screen` is true, empty otherwise.
     ///
     /// Implements the SAME main/alt split `build_snapshot_bytes` already
     /// uses (`crate::mux::snapshot_bytes`): under the shadow-parser lock,
     /// read whether the parser is on the alternate screen, and only take
-    /// the (expensive) `contents_formatted()` dump when it is. This is the
+    /// the (expensive) screen dump when it is. This is the
     /// ONE helper both `snapshot_pane` (initial capture) and
     /// `refresh_live_agent_state` (task0006 re-capture) call, so the split
     /// logic never forks between the two call sites.
@@ -891,7 +892,7 @@ impl MuxPane {
             let parser = lock_shadow_parser(&self.shadow_parser);
             let alt = parser.screen().alternate_screen();
             let dump = if alt {
-                parser.screen().contents_formatted()
+                parser.screen_dump()
             } else {
                 Vec::new()
             };

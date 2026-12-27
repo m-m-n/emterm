@@ -1,0 +1,12 @@
+schema_version: 1
+feature: mux-alt-screen-osc8-restore
+records:
+- question_id: create-spec.command-approval
+  packet_id: null
+  answered_at: '2026-12-27T14:23:01+09:00'
+  source: batch-safe-default
+  answer_mode: freeform
+  selected_option_ids: []
+  freeform: null
+  normalized_answer: build_command と test_command は承認済み。新しい記録は不要
+  resolution_note: 'gate: create-spec.command-approval; 2 件とも bash_guard.py --list に登録済み; codex_consulted: false'

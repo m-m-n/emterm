@@ -12,6 +12,7 @@ use crate::agent_status_exit_latch::AgentStatusExitLatch;
 use crate::program_status::{Table as ProgramStatusTable, Terminator as ProgramStatusTerminator};
 use crate::prompts::PromptMarkKind;
 
+use super::link_shadow::LinkTracker;
 use super::output_capture::OutputCapture;
 
 /// Thread-safe shared reference to a pane's [`OutputCapture`] state
@@ -224,15 +225,64 @@ impl vt100::Callbacks for TitleSink {
     }
 }
 
-/// Shadow VT100 parser with title-change reporting.
-pub type ShadowParser = vt100::Parser<TitleSink>;
+/// Shadow VT100 parser with title-change reporting and OSC 8 link tracking.
+///
+/// The main vt100 parser and the [`LinkTracker`] always see the same output
+/// and the same size: the main screen is only readable from outside, so no
+/// caller can change one half alone.
+pub struct ShadowParser {
+    main: vt100::Parser<TitleSink>,
+    links: LinkTracker,
+}
+
+impl ShadowParser {
+    /// Feed pane output. A panic of the main parser reaches the caller; the
+    /// link tracker catches its own.
+    pub fn process(&mut self, bytes: &[u8]) {
+        self.main.process(bytes);
+        self.links.process(bytes);
+    }
+
+    pub fn resize(&mut self, rows: u16, cols: u16) {
+        self.main.screen_mut().set_size(rows, cols);
+        self.links.resize(rows, cols);
+    }
+
+    pub fn screen(&self) -> &vt100::Screen {
+        self.main.screen()
+    }
+
+    /// Take the OSC 0/2 title set since the last call, if any.
+    pub fn take_title(&mut self) -> Option<String> {
+        self.main.callbacks_mut().take_title()
+    }
+
+    /// The formatted screen contents, carrying the pane's OSC 8 links when
+    /// the alternate screen is shown.
+    pub fn screen_dump(&self) -> Vec<u8> {
+        self.links.screen_dump(self.main.screen())
+    }
+
+    #[cfg(test)]
+    pub(super) fn inject_tracker_panic(&mut self) {
+        self.links.inject_panic();
+    }
+
+    #[cfg(test)]
+    pub(super) fn tracked_link_count(&self) -> usize {
+        self.links.link_count()
+    }
+}
 
 /// Thread-safe shared reference to a shadow VT100 parser.
 pub type SharedShadowParser = Arc<StdMutex<ShadowParser>>;
 
 /// Construct a shadow parser at the given size (scrollback 0).
 pub fn new_shadow_parser(rows: u16, cols: u16) -> ShadowParser {
-    vt100::Parser::new_with_callbacks(rows, cols, 0, TitleSink::default())
+    ShadowParser {
+        main: vt100::Parser::new_with_callbacks(rows, cols, 0, TitleSink::default()),
+        links: LinkTracker::new(rows, cols),
+    }
 }
 
 /// Lock-free, shared snapshot of a pane's CURRENT dimensions (task0003 D5,
