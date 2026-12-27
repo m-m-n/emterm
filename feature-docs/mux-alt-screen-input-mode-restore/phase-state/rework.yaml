@@ -1,0 +1,32 @@
+schema_version: 1
+feature: mux-alt-screen-input-mode-restore
+phase: rework
+status: dispatching
+generation: 1
+base_revision: 8171b95aa9ca6805802b8d9098f3be2872d86047
+last_input_digest: sha256:03582f678dff3fb01e496e998d6e41a5b1498540b7ad2d457fea6510b204f6aa
+active_request_id: rework-run-0001
+packets: {}
+answers: {}
+worker_runs:
+- request_id: rework-run-0001
+  worker: rework-planner
+  status: dispatched
+  input_digest: sha256:03582f678dff3fb01e496e998d6e41a5b1498540b7ad2d457fea6510b204f6aa
+  dispatch_digest_inputs:
+    feature-docs/mux-alt-screen-input-mode-restore/SPEC.md: sha256:5d6dab6d11f5f27c55659dd708ec37be6418b9a5459d38ef38807e025c1c1b64
+    feature-docs/mux-alt-screen-input-mode-restore/VERIFICATION.md: sha256:97dd79c4636fb166877a5c10be091d9e8dfea6303aac377f302981b44c9e8347
+    feature-docs/mux-alt-screen-input-mode-restore/tasks/task0001.md: sha256:edde4798e8c29d9ec10b17c6b814744d9bbbe1c61d91d81ed664b5298739cf86
+    feature-docs/mux-alt-screen-input-mode-restore/workflow.yaml: sha256:2d418e7ed83e2fcd8b82b86004772c1d97531f3a29d0ee6d94cc8647fd77183b
+    plugin:references/contracts/rework-planner-contract.md: sha256:05937cd73ae807ed1c19fe9346fc071b1fea87ba6f848e9fc2559fb47814fd46
+    plugin:references/impl-skills.yaml: sha256:6b372678cdbbeb88b30c34d151c843e1a7072dd021a2ef1ac5fbaafae0bd67c2
+    plugin:references/license-compat.md: sha256:52a07c5d0199a693958d0c9ec4768e8aa248cf95bdb9172dec75296aac5980be
+    plugin:references/review-rules.yaml: sha256:56fbc7788c9bf3d2ccd2ef0be569a94e1854e12c177dcc5fa69b96ee4b95c931
+    plugin:references/templates/task-plan.md: sha256:4eb40754ca14acd0d952444c9efffd346e2823a91487b0d995ca1e826c48b748
+    plugin:skills/plan-writing/SKILL.md: sha256:4a7a55d918f9b36bf2346ecf31abd02d24ec717b3979aa0d8fd5b68b22bc22f4
+artifacts: []
+patches: []
+progress_fingerprint: null
+stale_redispatch_count: 0
+resolved_input_cache: {}
+last_error: null
