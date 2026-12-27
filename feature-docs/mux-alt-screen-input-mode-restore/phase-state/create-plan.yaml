@@ -1,11 +1,11 @@
 schema_version: 1
 feature: mux-alt-screen-input-mode-restore
 phase: create-plan
-status: completed
+status: dispatching
 generation: 1
-base_revision: 5a578aa92ebc4a6f641fa7b739b8a5588383f501
-last_input_digest: sha256:8fb57eed9291bfbacef7c50037dabae502c6e0f8c0f0c803bf6d4b312d615ed0
-active_request_id: null
+base_revision: 6c11aa0a7f3348e6b4e2c73b6de8bbda73c45391
+last_input_digest: sha256:455f586d2036c0ed5c6159e37fb829437549966b95ad54b2afc4e5af20524eb6
+active_request_id: create-plan-run-0002
 packets: {}
 answers: {}
 worker_runs:
@@ -29,6 +29,25 @@ worker_runs:
   - feature-docs/mux-alt-screen-input-mode-restore/THREAT-MODEL.md
   - feature-docs/mux-alt-screen-input-mode-restore/VERIFICATION.md
   - feature-docs/mux-alt-screen-input-mode-restore/tasks/task0001.md
+- request_id: create-plan-run-0002
+  worker: implementation-planner
+  status: dispatched
+  input_digest: sha256:455f586d2036c0ed5c6159e37fb829437549966b95ad54b2afc4e5af20524eb6
+  output_digest: null
+  dispatch_digest_inputs:
+    feature-docs/mux-alt-screen-input-mode-restore/SPEC.md: sha256:861a0be23332f5e8ef5095fcc12ae6c63e471206023a66336be6d9ebc5195d00
+    feature-docs/mux-alt-screen-input-mode-restore/workflow.yaml: sha256:9c8bb40f4fda52420632dbe9ed8d41f9ebdce89bae613cd41e7a3da654a2fdac
+    feature-docs/mux-alt-screen-input-mode-restore/VERIFICATION.md: sha256:97dd79c4636fb166877a5c10be091d9e8dfea6303aac377f302981b44c9e8347
+    feature-docs/mux-alt-screen-input-mode-restore/THREAT-MODEL.md: sha256:61c9261878cf7f8027965f74065317cf08efa6616787d8a03637b9c1b4dff4d7
+    feature-docs/mux-alt-screen-input-mode-restore/tasks/task0001.md: sha256:edde4798e8c29d9ec10b17c6b814744d9bbbe1c61d91d81ed664b5298739cf86
+    plugin:references/contracts/planner-contract.md: sha256:4dc432fddac95c4e76d065e2a73a79a7417378369d14a7d99b540575e4c1394e
+    plugin:references/impl-skills.yaml: sha256:6b372678cdbbeb88b30c34d151c843e1a7072dd021a2ef1ac5fbaafae0bd67c2
+    plugin:references/license-compat.md: sha256:52a07c5d0199a693958d0c9ec4768e8aa248cf95bdb9172dec75296aac5980be
+    plugin:references/review-rules.yaml: sha256:56fbc7788c9bf3d2ccd2ef0be569a94e1854e12c177dcc5fa69b96ee4b95c931
+    plugin:references/templates/task-plan.md: sha256:4eb40754ca14acd0d952444c9efffd346e2823a91487b0d995ca1e826c48b748
+    plugin:references/templates/threat-model.md: sha256:8451e3052cf1aadb14b4797bc3db1a57fa9260e45774d3ac1734e0eef70fb895
+    plugin:references/workflow-schema.md: sha256:a11614e5522d1a5c188470131ac499fc9a6a682779804ce4384c91b15b944369
+    plugin:skills/plan-writing/SKILL.md: sha256:4a7a55d918f9b36bf2346ecf31abd02d24ec717b3979aa0d8fd5b68b22bc22f4
 artifacts:
 - path: feature-docs/mux-alt-screen-input-mode-restore/VERIFICATION.md
   sha256: sha256:97dd79c4636fb166877a5c10be091d9e8dfea6303aac377f302981b44c9e8347
