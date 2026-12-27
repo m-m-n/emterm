@@ -1,11 +1,11 @@
 schema_version: 1
 feature: mux-alt-screen-input-mode-restore
 phase: rework
-status: completed
-generation: 1
-base_revision: 8171b95aa9ca6805802b8d9098f3be2872d86047
-last_input_digest: sha256:03582f678dff3fb01e496e998d6e41a5b1498540b7ad2d457fea6510b204f6aa
-active_request_id: null
+status: dispatching
+generation: 2
+base_revision: c5624ce19538074b0f3e64d7abc86f0cebe9955f
+last_input_digest: sha256:05dd646c58cbd9a4283417046d61954dfa382ab2bd30a4190c677eba7a604f28
+active_request_id: rework-run-0002
 packets:
   rework-q0001:
     status: answered
@@ -42,6 +42,21 @@ worker_runs:
     plugin:skills/plan-writing/SKILL.md: sha256:4a7a55d918f9b36bf2346ecf31abd02d24ec717b3979aa0d8fd5b68b22bc22f4
   self_write_set: []
   output_digest: sha256:dbc42b4009fbc48e2edca6c36face332ea896424aa3fb593a27af40b51bc4fe0
+- request_id: rework-run-0002
+  worker: rework-planner
+  status: dispatched
+  input_digest: sha256:05dd646c58cbd9a4283417046d61954dfa382ab2bd30a4190c677eba7a604f28
+  dispatch_digest_inputs:
+    feature-docs/mux-alt-screen-input-mode-restore/SPEC.md: sha256:861a0be23332f5e8ef5095fcc12ae6c63e471206023a66336be6d9ebc5195d00
+    feature-docs/mux-alt-screen-input-mode-restore/VERIFICATION.md: sha256:7ddf3b04838968cfdf564a88b853ce9a830cbbc038a0d241dd886629949afaeb
+    feature-docs/mux-alt-screen-input-mode-restore/tasks/task0001.md: sha256:edde4798e8c29d9ec10b17c6b814744d9bbbe1c61d91d81ed664b5298739cf86
+    feature-docs/mux-alt-screen-input-mode-restore/workflow.yaml: sha256:60f35ad683965956231c94e4f2bf786d768b75651e4b6c73609c859cec33fe84
+    plugin:references/contracts/rework-planner-contract.md: sha256:05937cd73ae807ed1c19fe9346fc071b1fea87ba6f848e9fc2559fb47814fd46
+    plugin:references/impl-skills.yaml: sha256:6b372678cdbbeb88b30c34d151c843e1a7072dd021a2ef1ac5fbaafae0bd67c2
+    plugin:references/license-compat.md: sha256:52a07c5d0199a693958d0c9ec4768e8aa248cf95bdb9172dec75296aac5980be
+    plugin:references/review-rules.yaml: sha256:56fbc7788c9bf3d2ccd2ef0be569a94e1854e12c177dcc5fa69b96ee4b95c931
+    plugin:references/templates/task-plan.md: sha256:4eb40754ca14acd0d952444c9efffd346e2823a91487b0d995ca1e826c48b748
+    plugin:skills/plan-writing/SKILL.md: sha256:4a7a55d918f9b36bf2346ecf31abd02d24ec717b3979aa0d8fd5b68b22bc22f4
 artifacts: []
 patches: []
 progress_fingerprint: null
