@@ -1,0 +1,280 @@
+round: 1
+executed_at: '2026-12-27T14:49:18+09:00'
+scope:
+  review_mode: diff
+  base_commit: f9e702e41b13685dfff7333e84e0bf7d0a644db4
+  head_commit: 6acd06bddb4bcac80c9fa286dd2eb024b70ed586
+  changed_files:
+  - Cargo.lock
+  - src-tauri/Cargo.toml
+  - src-tauri/src/mux/ipc/connection/tests.rs
+  - src-tauri/src/mux/ipc/handlers/mod.rs
+  - src-tauri/src/mux/ipc/handlers/tests.rs
+  - src-tauri/src/mux/ipc/pty_spawn/mod.rs
+  - src-tauri/src/mux/ipc/reattach.rs
+  - src-tauri/src/mux/ipc/reattach/tests.rs
+  - src-tauri/src/mux/session/pane/handles.rs
+  - src-tauri/src/mux/session/pane/link_shadow.rs
+  - src-tauri/src/mux/session/pane/link_shadow/tests.rs
+  - src-tauri/src/mux/session/pane/mod.rs
+  - src-tauri/src/mux/session/pane/output_target.rs
+  - src-tauri/src/mux/session/pane/tests.rs
+  - test-docs/mux-alt-screen-osc8-restore/task0001.tests.yaml
+  deleted_files: []
+plan:
+  floor:
+  - comprehensive
+  - security
+  - performance
+  - architecture
+  - spec
+  discretionary:
+  - perspective: license
+    reason: Cargo.toml と Cargo.lock に直接依存 vte を追加しているため
+  - perspective: vulnerability
+    reason: Cargo.toml と Cargo.lock を変更しているため
+  cross_validation: true
+perspective_runs:
+- run_id: comprehensive#0
+  perspective: comprehensive
+  role: primary
+  source: agy
+  model: gemini-4-carbon
+  effort: high
+  status: skipped
+  skip_reason: rate_limited
+- run_id: security#0
+  perspective: security
+  role: primary
+  source: agy
+  model: gemini-4-carbon
+  effort: high
+  status: skipped
+  skip_reason: rate_limited
+- run_id: performance#0
+  perspective: performance
+  role: primary
+  source: agy
+  model: gemini-4-neon
+  effort: xhigh
+  status: skipped
+  skip_reason: rate_limited
+- run_id: architecture#0
+  perspective: architecture
+  role: primary
+  source: agy
+  model: gemini-4-carbon
+  effort: high
+  status: skipped
+  skip_reason: rate_limited
+- run_id: spec#0
+  perspective: spec
+  role: primary
+  source: agy
+  model: gemini-4-neon
+  effort: xhigh
+  status: skipped
+  skip_reason: rate_limited
+- run_id: license#0
+  perspective: license
+  role: primary
+  source: agy
+  model: gemini-4-neon
+  effort: low
+  status: skipped
+  skip_reason: rate_limited
+- run_id: comprehensive#1
+  perspective: comprehensive
+  role: primary
+  source: codex
+  model: gpt-6.3-astra
+  effort: high
+  status: completed
+- run_id: security#1
+  perspective: security
+  role: primary
+  source: codex
+  model: gpt-6.2-astra
+  effort: xhigh
+  status: completed
+- run_id: performance#1
+  perspective: performance
+  role: primary
+  source: codex
+  model: gpt-6.2-sol
+  effort: xhigh
+  status: completed
+- run_id: architecture#1
+  perspective: architecture
+  role: primary
+  source: codex
+  model: gpt-6.3-astra
+  effort: high
+  status: completed
+- run_id: spec#1
+  perspective: spec
+  role: primary
+  source: codex
+  model: gpt-6.2-sol
+  effort: xhigh
+  status: completed
+- run_id: license#1
+  perspective: license
+  role: primary
+  source: codex
+  model: gpt-6.2-sol
+  effort: low
+  status: completed
+- run_id: vulnerability#tool
+  perspective: vulnerability
+  role: tool
+  source: tool
+  status: skipped
+  skip_reason: cargo_tool_not_found
+- run_id: evaluator
+  role: evaluator
+  source: claude
+  status: completed
+findings:
+- stable_id: 2da3e7e4a0cc2811
+  severity: medium
+  category: security
+  file: src-tauri/src/mux/session/pane/link_shadow.rs
+  line: 274
+  title: CAN・SUB で中断された OSC 8 の URI が、再接続時に有効なリンクとして復元される
+  description: '`advance`（364行目）は制御文字の検出対象から 0x07 と一緒に 0x18（CAN）と 0x1A（SUB）を除いています。vte は CAN・SUB を受けると、execute より先にそれまでの本文を osc_dispatch に渡します。このとき `swallowed_control` は立っていないため、`osc_dispatch`（274-292行目）は途中で切れた URI を `current` に登録し、`write_link` が正規の終端を付けて書き出します。NFR1（制御文字を含むリンクは追跡しない）と TM-1（途中で切れた可能性のある URI は追跡しない）に反します。クライアント側の `crates/term_core/src/parser/osc.rs` は CAN・SUB を本文の一部として扱い OSC を続けるので、復元後のリンク先は元の画面とも一致しません。`ac6_an_excluded_link_is_not_tracked_and_closes_the_open_one` に CAN・SUB の例はありません。
+
+
+    security#1 の指摘のうち、ST を構成しない ESC による中断は不具合と認めません。`term_core` もその場合に URI をリンクとして登録する（osc.rs の osc_escape、osc_handler.rs の handle_osc_internal）ため、追跡側の現在の動作が元の画面と一致し、AC-1 を満たします。
+
+
+    comprehensive#1 も同じ不具合を 364行目で報告しています。vte のソースは project_root の外にあるため読んでおらず、vte の動作は 0.15 についての知識に基づきます。'
+  suggestion: '`advance` に 0x18 と 0x1A の分岐を加えます。直前までのバイトを渡したあと `swallowed_control` を true にし、その 1 バイトだけを tokenizer に渡してから false に戻します。これで中断された OSC 8 は既存の除外経路に入り、読み取り境界をまたいでも同じ結果になります。ST を構成しない ESC の扱いは変えません。`ac6_an_excluded_link_is_not_tracked_and_closes_the_open_one` に CAN と SUB の例を加え、任意のバイト位置で分割した場合も確認します。'
+  reproduction: 静的に確認できる。SSH 接続先からペインの PTY に届いた OSC 8 が途中で中断された場合について、vte の `advance_osc_string` から `osc_dispatch`、`screen_dump` までを追う。中断前の URI が `current` に入り、後続の表示文字に割り当てられ、再接続用の出力では正規の終端付きリンクとして現れる。
+  reproduction_alternates: []
+  reproduction_overflow: false
+  sources:
+  - codex:security
+  confidence: 75
+  resolution: unresolved
+  resolution_reason: 'medium severity: outside the R4 auto-fix candidate gate (critical/high only)'
+- stable_id: 48134ba5473410e0
+  severity: medium
+  category: security
+  file: src-tauri/src/mux/session/pane/link_shadow.rs
+  line: 285
+  title: 8 KiB の上限を確認する前に URI 全体を複製し、受信中の OSC 本文にも上限がない
+  description: '`osc_dispatch` は 286行目の `params[2..].join` で URI 全体を確保し、その後に呼ぶ `number_of`（158行目）で初めて 8 KiB の上限を確認します。追跡しない URI でも、入力の長さに比例するメモリを確保します。追加された tokenizer も、OSC の終端が来るまで本文を保持します。入力は SSH 接続先やペインで表示したファイルから届きます。
+
+
+    high から medium に下げました。SPEC の依存関係の節にあるとおり、既存の shadow parser（vt100）も同じ vte で字句解析しているため、終端のない長い OSC を蓄積する経路はこの変更の前からあります。この差分が加えるのは、同じ長さの 2 つ目のバッファと一時的な複製であり、上限のない増加を新たに生むものではありません。join が長さの確認より先に行われることは読んで確かめました。vte 内部の蓄積は、ソースが project_root の外にあるため読んで確かめていません。
+
+
+    comprehensive#1 も同じ箇所を medium で報告しています。'
+  suggestion: '`join` の前に、`params[1]` の長さ、`params[2..]` の各長さ、区切りの `;` の数を合計し、`MAX_LINK_BYTES` を超えるときは複製せずに追跡対象外とします。上限ちょうどのリンクを追跡する既存テストはそのまま通ることを確認します。tokenizer の受信バッファの上限は、同じ性質を持つ既存の shadow parser と合わせて別の作業で扱います。'
+  reproduction: 静的に確認できる。SSH 接続先が送る OSC 本文は、ペインの PTY から `pty_reader_loop`、`ShadowParser::process` を経て `LinkTracker` に届く。vte の `action_osc_put` はチャンクをまたいでバイトを追加し、終端時には 286 行目の `join` が長さ検査より先に実行される。したがって、追跡対象から除外される URI でも、受信バッファと連結結果の両方に本文相当のメモリが確保される。
+  reproduction_alternates: []
+  reproduction_overflow: false
+  sources:
+  - codex:security
+  confidence: 85
+  resolution: unresolved
+  resolution_reason: 'medium severity: outside the R4 auto-fix candidate gate (critical/high only)'
+- stable_id: cbd8a990ae841b04
+  severity: medium
+  category: security
+  file: src-tauri/src/mux/session/pane/link_shadow.rs
+  line: 167
+  title: 参照されなくなったリンクが、新しいリンクが十分に届くまで記録に残る
+  description: '`sweep` を呼ぶのは `number_of`（170-172行目）だけで、登録数が `sweep_at`（1024 と、前回残った数の 2 倍の大きいほう）に達した状態で未登録のリンクを開いたときに限られます。リンクを閉じる操作、画面消去、RIS、`?1049h` では回収しません。少数のリンクを表示して画面を消したペインでは、その URI とパラメータが残り続けます。NFR1 の「どのセルからも参照されなくなったリンクは、記録から取り除きます」と TS-10 の「記録が残らない」を満たしません。既存の `ac6_links_that_no_cell_refers_to_leave_the_table` は登録数が 1024 以下であることしか確かめていません。
+
+
+    増加には上限があります。登録数は 1024 と有効なリンク数の 2 倍の大きいほうで抑えられ、通常の URI の長さなら残る量はわずかです。一方、8 KiB 近いリンクを 160 列 64 行の全セルに置く出力では、消去後も約 80 MiB が残り得ます。NFR1 は回収の時期を定めていないため、仕様の側で遅延回収を認めると決める余地もあります。
+
+
+    comprehensive#1（167行目）と spec#1（166行目）も同じ不具合を報告しています。'
+  suggestion: リンク用グリッドの内容がまとめて消える RIS、`?1049h`、画面全体の消去を flush した後に、記録が空でなければ `sweep` を呼びます。現在開いているリンクと、モード 47 で保持されるグリッドのリンクは、既存の `sweep` の判定で残ります。少数のリンクを表示してから閉じて消去し、`tracked_link_count()` が 0 になるテストを加えます。
+  reproduction: 静的に確認できる。SSH 接続先の全画面表示が PTY を通じて各セルに異なるリンクを表示すると、`LinkTable::insert` が各 URI を保持する。その表示を閉じて画面を消去した後の処理を追うと、リンクを閉じる操作も画面消去も `sweep` を呼ばない。以後が通常の文字出力だけなら、消去前の URI は表に残り続ける。
+  reproduction_alternates: []
+  reproduction_overflow: false
+  sources:
+  - codex:security
+  confidence: 90
+  resolution: unresolved
+  resolution_reason: 'medium severity: outside the R4 auto-fix candidate gate (critical/high only)'
+evaluation:
+  round_summary: 'critical / high の残件はなく、medium を 3 件残しました。3 件とも `src-tauri/src/mux/session/pane/link_shadow.rs` のリンク追跡にあります。security#1 が high とした 285行目は medium に下げました。複数の実行が報告した同じ不具合は 1 件にまとめ、category の決まりに合わせて sources には security#1 だけを書き、ほかの報告元は description に記しました。
+
+
+    採用しなかった medium の指摘:
+
+    - spec#1 88行目（全角文字の先頭だけを上書きしたときの隣の空白）: `term_core` が残った半分の元のリンク状態を保つことは確認しました。影響が出るには、リンク付きの半角文字が全角文字の先頭側だけを上書きし、後半側が書き直されないままスナップショットを取る必要があり、影響も空白 1 セルに限られます。
+
+    - spec#1 336行目（異常後に開いていたリンクが失われる）: 追跡側の内部 panic、panic をまたいで開いたままのリンク、再同期まで OSC 8 が来ないことの 3 つが重なる必要があります。
+
+    - spec#1 435行目（8 MiB 超過の確認が追加の後）: 超過はリンクが変わるたびに検出して中止しています。差が出るのは、8 KiB 近いリンクが千件以上並ぶ画面か、本文だけで 8 MiB に達する画面に限られます。
+
+    - performance#1 199行目（代替画面の二重描画）: 事実ですが、SPEC の Architecture と A1・A2 が定めた設計そのものです。影響は報告者も実測していません。
+
+    - performance#1 401行目（復元時の再解析）: 事実ですが、処理量は画面 1 枚分で抑えられ、スナップショット 1 回につき 1 度だけです。具体的な障害は示されていません。
+
+
+    観点ごとの確認結果:
+
+    - comprehensive: corroborated（3 件とも事実を確認し、上の 3 件に統合）
+
+    - security: corroborated（ESC による中断の部分と high の判定は採用せず）
+
+    - performance: corroborated（2 件とも事実は確認し、重大度の基準に届かないと判断）
+
+    - architecture: corroborated（指摘なし。代替画面のダンプ 5 か所が同じ `screen_dump` を使い、2 つのグリッドを片方だけ変更する手段がないことを確認）
+
+    - spec: corroborated（回収の件を採用し、残り 3 件は上記の理由で不採用）
+
+    - license: corroborated（`Cargo.lock` の差分は既存の vte への依存の追加 1 行だけで、新しいパッケージはない。ライセンス表記は SPEC の記載で確認し、crate 本体は読んでいない）
+
+    - vulnerability: not verified（読み取り上限ではなく、cargo の走査ツールが見つからず走査が行われなかったため。脆弱性情報との照合は今回どこでも行われていない）
+
+
+    確認の限界: agy の 6 実行はすべて利用制限で省略されたため、cross_validation の指定に対して、各観点の実際のレビューは codex の 1 実行だけです。vte と vt100 のソースは project_root の外にあるため読んでいません。テストは実行していません。レビュー出力に指示の注入は見つかりませんでした。'
+  recommended_action: auto_fix
+  action_rationale: critical / high はなく、作り直しが必要な設計上の問題もありません。残る medium 3 件は 1 ファイルとそのテストに収まる小さな修正です。CAN・SUB の除外と結合前の長さ確認は修正内容が明確です。未参照リンクの回収は NFR1 の文言に合わせる修正ですが、遅延回収を仕様で認める選択もあるため、適用前にどちらにするかを決める必要があります。
+dismissed_sites:
+- file: src-tauri/src/mux/session/pane/link_shadow.rs
+  line: 285
+  run_id: security#1
+  reason: demoted
+- file: src-tauri/src/mux/session/pane/link_shadow.rs
+  line: 88
+  run_id: spec#1
+  reason: no realistic occurrence
+- file: src-tauri/src/mux/session/pane/link_shadow.rs
+  line: 336
+  run_id: spec#1
+  reason: no realistic occurrence
+- file: src-tauri/src/mux/session/pane/link_shadow.rs
+  line: 435
+  run_id: spec#1
+  reason: no realistic occurrence
+dismissed_sites_dropped: []
+auto_fix:
+  loops_run: 0
+  applied_total: 0
+  termination: clean
+residual_critical_high: 0
+rework_required: false
+unreviewed_perspectives: []
+partially_reviewed_perspectives: []
+triage_filing:
+  executed: true
+  branch: report
+  filed: []
+  appended: []
+  duplicates_suppressed: []
+  report_path: tmp/sca-triage-mux-alt-screen-osc8-restore-20261227T054856Z.md
+  failed_package: null
+  failure_reason: null
+  malformed_findings: []
+  listing_dropped_count: 0
+  unattempted_packages: []
+rework_cap: null
