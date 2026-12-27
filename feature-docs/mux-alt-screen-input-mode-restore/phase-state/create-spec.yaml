@@ -1,11 +1,11 @@
 schema_version: 1
 feature: mux-alt-screen-input-mode-restore
 phase: create-spec
-status: completed
+status: dispatching
 generation: 1
-base_revision: 9acacbdc2338252de75924eeb7b80c9d095fcc43
-last_input_digest: sha256:dc1618a8520d3d4456792e3393d426304cf9f68fd1f494eda3650787b26bf106
-active_request_id: null
+base_revision: 62a2f0fb40a8c55590c503257259284acdf5a449
+last_input_digest: sha256:be02421e2fa993ae28e4c9dc0a29cb98c9a116a48e4c2011d04c4a2045b770f9
+active_request_id: create-spec-run-0003
 packets:
   create-spec-q0001:
     status: answered
@@ -99,6 +99,24 @@ worker_runs:
     plugin:references/templates/spec-document.md: sha256:a9a7c6c0e99228cfe7dd1c1cee215465167d488009e6748046e8ab26fd93b469
   self_write_set:
   - feature-docs/mux-alt-screen-input-mode-restore/SPEC.md
+- request_id: create-spec-run-0003
+  worker: requirements-analyst
+  status: dispatched
+  input_digest: sha256:be02421e2fa993ae28e4c9dc0a29cb98c9a116a48e4c2011d04c4a2045b770f9
+  output_digest: null
+  dispatch_digest_inputs:
+    CLAUDE.md: sha256:05afe1b23d63c1c48dc84ed05626a2b75917462ef9345d314fc009cf6c948386
+    Cargo.toml: sha256:2298e42884286bdb7d80b31bade40fdcbcad1007e7be5f1f069b2880a6aeabfc
+    LICENSE: sha256:a8987fee7d477add12050301baac10d48ae16a56355dd778efbe17975fad40e4
+    package.json: sha256:fa07c577f43a93b258c57fff69d2c109264cbe711b0f8026d077f367a878e629
+    src-tauri/Cargo.toml: sha256:f9c7eaf3ef51852bb4d9e30f92bf4a848c556f4acf32d4cb242ab5770dbfe481
+    test/README.md: sha256:fc936a6f73c94072d2862e6e1387ed9c16968db11b1a5d8cbace03f4fe1ecf62
+    feature-docs/mux-alt-screen-input-mode-restore/SPEC.md: sha256:5d6dab6d11f5f27c55659dd708ec37be6418b9a5459d38ef38807e025c1c1b64
+    plugin:references/contracts/analyst-contract.md: sha256:3561accc050f278ee26c3e38c7d2af6a2134f50837a5be9e9552f8d3778e1f3a
+    feature-docs/mux-alt-screen-input-mode-restore/phase-state/rework.yaml: sha256:175b76e043420ff292d04580a9e12dd175816211bd4686178a6eb059945e6509
+    src-tauri/src/mux/session/pane/handles.rs: sha256:378631144e3dea42c8c46277892fabe381d13da1c596c4670eed94a535bb5155
+    src-tauri/src/mux/session/pane/link_shadow.rs: sha256:d2853bd2c6dba6976d146784aa9aade15ab36f0626d40a1119f02daf0276ec66
+    crates/term_core/src/csi_dispatch.rs: sha256:ba4b8ee7b6d563beecef2580525c5741da3de4b26e86350369001007f8b0d8e1
 artifacts:
 - path: feature-docs/mux-alt-screen-input-mode-restore/SPEC.md
   sha256: sha256:5d6dab6d11f5f27c55659dd708ec37be6418b9a5459d38ef38807e025c1c1b64
