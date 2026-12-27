@@ -137,7 +137,7 @@ workflow:
   verified_commit: 5c9397b1115957d9fe3053e51260548a275c35f9
   failed_items: []
 - id: retrospect
-  status: pending
+  status: in_progress
 tasks:
   task0001:
     title: Restore OSC 8 links in the alt-screen dump
