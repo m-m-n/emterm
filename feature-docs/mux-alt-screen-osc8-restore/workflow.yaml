@@ -104,7 +104,7 @@ workflow:
   base_commit: f9e702e41b13685dfff7333e84e0bf7d0a644db4
   completed_at_commit: cf5ee517cc02aca920f9ac5cf47f7cbd631e71ee
 - id: review
-  status: pending
+  status: in_progress
 - id: verify
   status: pending
   result: null
@@ -158,8 +158,16 @@ tasks:
     notes: null
     branch: em-workflow/mux-alt-screen-osc8-restore/task0001
 review:
-  status: pending
+  status: in_progress
   rounds_completed: 0
+  plan:
+    floor: [comprehensive, security, performance, architecture, spec]
+    discretionary:
+    - perspective: license
+      reason: Cargo.toml と Cargo.lock に直接依存 vte を追加しているため
+    - perspective: vulnerability
+      reason: Cargo.toml と Cargo.lock を変更しているため
+    cross_validation: true
 requirements:
   FR1:
     title: ウィンドウ切替後のリンク復元
