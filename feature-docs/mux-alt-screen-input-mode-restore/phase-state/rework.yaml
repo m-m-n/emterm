@@ -22,8 +22,11 @@ answers:
     selected_option_ids:
     - change_spec
     freeform: null
-    normalized_answer: 仕様を変更する。application keypad はスナップショットの制御列を解釈する端末（テストでは vt100 パーサー）で、application cursor は term_core のモードアクションで、残りは term_core のモードで確かめる条件にする。term_core と実装は変更しない
-    resolution_note: 'verdict: spec_gap; audit: classification[0]; agy は終了コード 75、codex gpt-6.3-astra が回答'
+    normalized_answer: 仕様を変更する。application keypad はスナップショットの制御列を解釈する端末（テストでは vt100
+      パーサー）で、application cursor は term_core のモードアクションで、残りは term_core のモードで確かめる条件にする。term_core
+      と実装は変更しない
+    resolution_note: 'verdict: spec_gap; audit: classification[0]; agy は終了コード 75、codex
+      gpt-6.3-astra が回答'
 worker_runs:
 - request_id: rework-run-0001
   worker: rework-planner
@@ -44,7 +47,7 @@ worker_runs:
   output_digest: sha256:dbc42b4009fbc48e2edca6c36face332ea896424aa3fb593a27af40b51bc4fe0
 - request_id: rework-run-0002
   worker: rework-planner
-  status: dispatched
+  status: completed
   input_digest: sha256:05dd646c58cbd9a4283417046d61954dfa382ab2bd30a4190c677eba7a604f28
   dispatch_digest_inputs:
     feature-docs/mux-alt-screen-input-mode-restore/SPEC.md: sha256:861a0be23332f5e8ef5095fcc12ae6c63e471206023a66336be6d9ebc5195d00
@@ -57,7 +60,13 @@ worker_runs:
     plugin:references/review-rules.yaml: sha256:56fbc7788c9bf3d2ccd2ef0be569a94e1854e12c177dcc5fa69b96ee4b95c931
     plugin:references/templates/task-plan.md: sha256:4eb40754ca14acd0d952444c9efffd346e2823a91487b0d995ca1e826c48b748
     plugin:skills/plan-writing/SKILL.md: sha256:4a7a55d918f9b36bf2346ecf31abd02d24ec717b3979aa0d8fd5b68b22bc22f4
-artifacts: []
+  self_write_set:
+  - feature-docs/mux-alt-screen-input-mode-restore/tasks/task0002.md
+  output_digest: sha256:fc461f843d883a36023ed90ba00b6630ed8b79fc8ac490c54ed421bfdb48342e
+artifacts:
+- path: feature-docs/mux-alt-screen-input-mode-restore/tasks/task0002.md
+  sha256: sha256:1056937e3b33d8a6a8d8a05b3c7e201af4026b32335b39bbe2f84b7fb3e42d80
+  produced_by: rework-run-0002
 patches: []
 progress_fingerprint: null
 stale_redispatch_count: 0
@@ -80,9 +89,12 @@ classification:
   - AC-5
   - AC-6
   decision: proceed
-  reason: goal の必須の挙動は切替前に有効だった入力モードを保つことで、マウス通知と bracketed paste は term_core で、application cursor は term_core の通知で復元を確認済み。term_core は切替前から application keypad を扱わず、キー送信も参照しないため、切替で失われる動作は無い。AC-1〜AC-5 と FR5 の文言だけが term_core の実態と合わない。反対の読み方（goal が application keypad に触れている）は、任意項目の記載であり必須の挙動ではないため採らない
+  reason: goal の必須の挙動は切替前に有効だった入力モードを保つことで、マウス通知と bracketed paste は term_core で、application
+    cursor は term_core の通知で復元を確認済み。term_core は切替前から application keypad を扱わず、キー送信も参照しないため、切替で失われる動作は無い。AC-1〜AC-5
+    と FR5 の文言だけが term_core の実態と合わない。反対の読み方（goal が application keypad に触れている）は、任意項目の記載であり必須の挙動ではないため採らない
 spec_change:
-  reason: AC-1〜AC-5 と FR5 が application keypad を term_core で確かめることを求めるが、term_core はこのモードを扱わず、変更もしない制約がある。確かめ方の文言を実態に合わせる
+  reason: AC-1〜AC-5 と FR5 が application keypad を term_core で確かめることを求めるが、term_core
+    はこのモードを扱わず、変更もしない制約がある。確かめ方の文言を実態に合わせる
   origin_kind: verify
   origin_id: TS-1
   recorded_at_commit: adf07d996b8127a717c13810b7e11cd3deec05d2
