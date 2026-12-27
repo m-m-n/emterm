@@ -757,6 +757,7 @@ OSC 133 Semantic Prompt zones enable structured navigation between command promp
 
 **Key Functionality:**
 - OSC 133 marks: `A` (prompt start), `B` (command start), `C` (output start), `D` (output end)
+- A mark is recognized only when the first `;`-separated token of the payload is exactly `A`, `B`, `C` or `D`; malformed tokens (e.g. `133;AB`) are ignored
 - Prompt jump: `Ctrl+Up` / `Ctrl+Down` to jump between prompt zones
 - Text search: incremental search with match highlighting
 - Search: `Ctrl+F` to open, `Enter`/`Shift+Enter` to navigate matches, `Escape` to close
@@ -1265,7 +1266,7 @@ Panes also report agent state via OSC 7501 (Program Status Protocol draft 0.3), 
 - Sequence: `OSC 7501 ; <body> BEL|ST`; the body is `key=value` pairs joined by `:` (key `[a-z]+`, value `[A-Za-z0-9_.,+/=-]*`). Malformed pairs are skipped, unknown keys ignored, duplicate keys resolved last-wins
 - State values: `idle`, `working`, `done`, `blocked`, `error`, `clear`. A non-clear report fully replaces the record of its `id`; `clear` removes the record and its descendants, or all records when no `id` is given
 - Optional keys: `id` (hierarchical, segments `[A-Za-z0-9_.+-]{1,32}`, up to 8 levels, 128 bytes), `kind` (`permission|question|auth`, kept only for `blocked`), `progress` (0-100, kept only for `working`/`blocked`), `app`, `title` and `msg` (base64 UTF-8). A record without `app` inherits the nearest ancestor's `app`. `kind`, `progress` and `msg` are parsed but not displayed
-- Discard rules: reports over 4096 bytes, `title` over 256 encoded / 192 decoded bytes, `msg` over 2732 encoded / 2048 decoded bytes, invalid base64, non-UTF-8 or control characters in decoded text are rejected as a whole. Missing/unknown `state` or invalid `id` is ignored
+- Discard rules: reports over 4096 bytes (the whole sequence as received, including leading zeros in the OSC number), `title` over 256 encoded / 192 decoded bytes, `msg` over 2732 encoded / 2048 decoded bytes, invalid base64, non-UTF-8 or control characters in decoded text are rejected as a whole. Missing/unknown `state` or invalid `id` is ignored
 - Up to 256 records per tab or mux pane; the least recently updated record is evicted first
 - Lifetime: a live, main-screen OSC 133 `A` removes `working`/`blocked`/`idle` records; `done` and `error` remain until `clear`, RIS, or tab/pane close. RIS removes all records; DECSTR and alternate-screen switches keep them
 - Query: `OSC 7501 ; ? ST` is answered with `OSC 7501 ; ?` using the same terminator; queries do not change records
@@ -1275,7 +1276,8 @@ Panes also report agent state via OSC 7501 (Program Status Protocol draft 0.3), 
 - Status bar template variable `{agent_status}`: the active tab's aggregate state word (`idle|working|blocked|done|error`), empty when no state; not part of the default templates
 - Mux: the daemon parses OSC 7501 in the same ordered feed as OSC 777 and OSC 133 and keeps records regardless of GUI connection; OSC 7501 reports and queries are stripped from scrollback/snapshot replay (resync via replay-derived updates without notification); the GUI discards OSC 7501 found in mux inner content; the daemon clears a pane's records on RIS
 - `emterm mux wait` accepts `error`; `WaitAgentState` targets the composed pane state; no API for querying OSC 7501 records is provided
-- mux daemon hot-upgrade hands off every pane's OSC 7501 records and their update order
+- Plain tabs and mux panes recognize the sequence by the same rules: the same byte stream leaves both with the same record table, independent of PTY read boundaries, including across alternate-screen switches, RIS and OSC strings aborted by ESC
+- mux daemon hot-upgrade hands off every pane's OSC 7501 records and their update order; for exited panes the records, the OSC 777 state and the revision number are captured at the same point in time
 - The parser and record table do not depend on the `gui` feature and build under `--no-default-features`
 
 ---
@@ -1369,7 +1371,7 @@ On mux pane snapshot restore, the daemon vt100 `contents_formatted()` screen dum
 **Key Functionality:**
 - Main-buffer snapshot layout (ring not wrapped): `SNAPSHOT_CLEAR_HOME` + stripped scrollback + `ESC[?1049l` (no screen dump)
 - Main-buffer snapshot layout (ring wrapped): the same layout followed by a dump block — the shadow parser's screen drawn under a normalized scroll region and origin mode, then the scroll region, origin mode, cursor position (including a pending wrap), and SGR state restored to what the preceding scrollback replay established
-- Alt-screen snapshot layout: `SNAPSHOT_CLEAR_HOME` + stripped scrollback + screen dump + `ESC[?1049h` (unchanged)
+- Alt-screen snapshot layout: `SNAPSHOT_CLEAR_HOME` + stripped scrollback + screen dump + `ESC[?1049h`; the screen dump carries OSC 8 links and input modes (see Mux Alt-Screen State Restore)
 - Eliminates progress-bar corruption (e.g. apt progress glyphs bleeding into wrong rows) after same-tab click, cross-tab switch, window switch, or reattach
 - Alt-screen TUIs (vim, htop, less, man) continue to restore cleanly via the screen dump path
 - Rationale: main-buffer scrollback contains the full PTY byte history including DECSTBM region toggles; alt-screen output is not written to scrollback, so the daemon vt100 dump is the only restoration source for TUIs. Once the ring has wrapped, the evicted scrollback bytes can no longer supply a once-written line, so the shadow parser's dump supplies it instead.
@@ -1410,6 +1412,25 @@ Response-producing CSI device queries (DA1/DA2, DSR, XTWINOPS size reports, DECR
 - A Kitty APC / SIXEL DCS body aborted by `ESC` + any byte (including `CAN`) is removed up to the aborting ESC, and text written after it is shown on replay
 - Scanning is linear in input length (including repeated non-SIXEL DCS introducers)
 - The vt100 shadow consumers (`ReadPane` row rendering and restored-pane replay) receive a copy in which DEL inside a CSI or after a lone ESC is replaced by CAN; the ring and the client replay bytes are unchanged
+
+---
+
+#### Mux Alt-Screen State Restore
+
+After a window switch, reattach, visibility resume or hot upgrade, a pane on the alternate screen keeps its OSC 8 hyperlinks and the input modes its application enabled.
+
+**Input modes:**
+- Restored: application keypad, application cursor keys (DECCKM), bracketed paste (2004), the mouse reporting mode (the last enabled of 1000 / 1002 / 1003) and SGR mouse encoding (1006)
+- Modes of the previously shown pane do not remain on a pane that enabled none
+- Focus reporting (1004) and alternate scroll (1007) are not restored
+- Main-screen dumps carry no input mode sequences
+
+**OSC 8 hyperlinks:**
+- The daemon tracks the link (URI and parameters) of every alternate-screen cell alongside the shadow parser; text, colors and cursor position of the restored screen are unaffected
+- The open/closed link state at the time of the snapshot carries over to output that follows the restore
+- A link is not tracked when its parameters plus URI exceed 8 KiB, contain control characters or are not valid UTF-8
+- The screen is restored without links when the dump with links would exceed 8 MiB, or when link tracking is out of step with the shadow parser; after a tracking failure, links return from the next `ESC[?1049h` or RIS
+- URIs are not written to the log
 
 ---
 
@@ -1756,6 +1777,7 @@ Configuration is stored in a JSON file at the platform-specific app data directo
 | `wry` | Child WebView windows (Markdown viewer, settings, data viewer) |
 | `portable-pty` | Cross-platform PTY abstraction |
 | `vt100` | Daemon-side shadow grid for snapshot assembly |
+| `vte` | Escape sequence tokenizing for daemon-side OSC 8 link tracking |
 | `bincode` | IPC control message serialization |
 | `serde` / `serde_json` | Settings serialization |
 | `base64` | Base64 encoding for image/markdown transfer |
