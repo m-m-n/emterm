@@ -1,0 +1,59 @@
+schema_version: 2
+feature: mux-alt-screen-input-mode-restore
+tier: reduced
+bases:
+- basis: description_only
+  score:
+    type: score
+    score: 1.74
+    confidence: 0.74
+    legend:
+      '0': 'Only a wording or rule-text change: no new logic, and no test change.'
+      '1': A rule addition combined with a test addition, or a small change spread across a few files together with a small test change.
+      '2': New logic, a change reaching across several modules, or a change to an external contract.
+      '3': 'A broad cross-cutting change: new files, new modules, a new dependency, or a change to the architecture.'
+    probabilities:
+      '0': 0.0
+      '1': 0.26
+      '2': 0.74
+      '3': 0.0
+  observed_at: '2026-12-27T18:27:14+09:00'
+- basis: description_plus_code
+  score:
+    type: score
+    score: 1.95
+    confidence: 0.95
+    legend:
+      '0': 'Only a wording or rule-text change: no new logic, and no test change.'
+      '1': A rule addition combined with a test addition, or a small change spread across a few files together with a small test change.
+      '2': New logic, a change reaching across several modules, or a change to an external contract.
+      '3': 'A broad cross-cutting change: new files, new modules, a new dependency, or a change to the architecture.'
+    probabilities:
+      '0': 0.0
+      '1': 0.05
+      '2': 0.95
+      '3': 0.0
+  observed_at: '2026-12-27T18:28:35+09:00'
+pre_survey_estimate:
+  files_expected:
+  - src-tauri/src/mux/session/pane/handles.rs
+  - src-tauri/src/mux/session/pane/link_shadow/tests.rs
+  - src-tauri/src/mux/session/pane/tests.rs
+  - src-tauri/src/mux/ipc/handlers/tests.rs
+  - src-tauri/src/mux/ipc/reattach/tests.rs
+  changed_lines_approx: 160
+  new_functions_needed: false
+  new_files_needed: false
+  new_dependencies_needed: false
+  covering_tests_exist: false
+  spillover_modules:
+  - src-tauri/src/mux/upgrade.rs
+  work_still_required: true
+  test_change_kind: new_behavior_tests
+  added_test_cases_approx: 5
+  body_change_kind: new_logic
+  change_containment: single_function
+  caller_and_dependency_count: 8
+  changes_external_contract: false
+  changes_behavior: true
+decided_at: '2026-12-27T18:28:35+09:00'

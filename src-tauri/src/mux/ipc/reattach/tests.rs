@@ -1553,3 +1553,63 @@ fn build_shadow_parser_snapshot_restores_alt_screen_links() {
         oracle::route_fixture_cells()
     );
 }
+
+// ── mux-alt-screen-input-mode-restore: reattach ────────────────────────────
+
+/// TS-2 (AC-1): the dump of `collect_reattach_data`.
+#[tokio::test]
+async fn collect_reattach_data_restores_alt_screen_input_modes() {
+    use crate::mux::session::pane::link_shadow::oracle;
+
+    let mgr = Arc::new(Mutex::new(SessionManager::new()));
+    let (new_tx, _new_rx) = mpsc::channel::<PtyOutputChunk>(16);
+    let (title_tx, _title_rx) = mpsc::channel(16);
+    let (kick_tx, _kick_rx) = tokio::sync::oneshot::channel();
+    let target: SharedOutputTarget = Arc::new(StdMutex::new(PaneOutputTarget::Connected(
+        mpsc::channel(16).0,
+    )));
+    let session_id = {
+        let mut m = mgr.lock().await;
+        let sid = m.create_session("default".to_string());
+        let wid = m.create_window(sid, "shell".to_string()).unwrap();
+        let pane = make_test_pane_with_target(1, target);
+        pane.shadow_parser
+            .lock()
+            .unwrap()
+            .process(oracle::INPUT_MODE_FIXTURE);
+        m.get_session_mut(sid)
+            .unwrap()
+            .windows
+            .get_mut(&wid)
+            .unwrap()
+            .add_pane(pane);
+        sid
+    };
+
+    let data =
+        collect_reattach_data(&mgr, session_id, &new_tx, &title_tx, kick_tx, true, 10_000).await;
+
+    let (_, snapshot, segments) = &data[0];
+    let payload = crate::mux::session::pane::encode_snapshot_segments(snapshot, segments);
+    assert_eq!(
+        oracle::ModeClient::new().replay(&payload),
+        oracle::FIXTURE_INPUT_MODES
+    );
+}
+
+/// TS-2 (AC-1): the dump of `build_shadow_parser_snapshot`.
+#[test]
+fn build_shadow_parser_snapshot_restores_alt_screen_input_modes() {
+    use crate::mux::session::pane::link_shadow::oracle;
+
+    let parser: SharedShadowParser = Arc::new(StdMutex::new(new_shadow_parser(24, 80)));
+    parser.lock().unwrap().process(oracle::INPUT_MODE_FIXTURE);
+
+    let (snapshot, segments) = build_shadow_parser_snapshot(&parser, b"", &[]);
+
+    let payload = crate::mux::session::pane::encode_snapshot_segments(&snapshot, &segments);
+    assert_eq!(
+        oracle::ModeClient::new().replay(&payload),
+        oracle::FIXTURE_INPUT_MODES
+    );
+}

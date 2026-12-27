@@ -1,0 +1,87 @@
+feature: mux-alt-screen-input-mode-restore
+collected_at: '2026-12-27T19:41:58+09:00'
+session_ids:
+- 01a2b6dc-3214-7070-9089-b96540d7bbae
+- 01a2b6e5-aafa-7561-b6fa-760c5277b514
+- 01a2b6ec-74c2-753f-81b9-e8724c9a2d2f
+- 01a2b6f6-2c0f-7236-8098-ce68291df701
+- 01a2b6fa-3dc6-77e6-b045-55782d10ceca
+- 01a2b6fb-6091-7230-83e8-f61ecd9a4bdf
+- 01a2b702-39ca-7098-afc8-eedc78403f35
+- 01a2b708-0408-7639-9835-a5e42340a8e3
+- 01a2b70d-719f-777c-8b6d-ac08cbeb8cba
+- 01a2b714-275d-7739-892d-19ac31e648bd
+- 01a2b716-ff55-74cf-a0e4-1d43f46f61b3
+signals:
+  review_critical_high: []
+  conflict_reworks: []
+  file_prediction_misses:
+  - task: task0001
+    files:
+    - AC-1 cannot be met literally with term_core as the only oracle, a gap in the plan. term_core has no mode bit for the application cursor (mode 1 only reaches the host as a mode action) and does not handle ESC = / ESC > at all. The tests read the application cursor from the mode actions returned by the replay, and the application keypad from a vt100 parser fed the same snapshot bytes. term_core was not changed (out of scope).
+  verification_failures: []
+  discretionary_perspectives: []
+  declined_findings: []
+  tier_decision:
+    tier: reduced
+    rationale: 'description_plus_code の読みが 1.95（バケット 2 の確率 0.95）で、本体の変更は 1 関数に収まるが、新しいロジックと複数の経路のテストが要るため reduced とした'
+    bases:
+    - basis: description_only
+      score:
+        type: score
+        score: 1.74
+        confidence: 0.74
+        legend:
+          '0': 'Only a wording or rule-text change: no new logic, and no test change.'
+          '1': A rule addition combined with a test addition, or a small change spread across a few files together with a small test change.
+          '2': New logic, a change reaching across several modules, or a change to an external contract.
+          '3': 'A broad cross-cutting change: new files, new modules, a new dependency, or a change to the architecture.'
+        probabilities:
+          '0': 0.0
+          '1': 0.26
+          '2': 0.74
+          '3': 0.0
+      observed_at: '2026-12-27T18:27:14+09:00'
+    - basis: description_plus_code
+      score:
+        type: score
+        score: 1.95
+        confidence: 0.95
+        legend:
+          '0': 'Only a wording or rule-text change: no new logic, and no test change.'
+          '1': A rule addition combined with a test addition, or a small change spread across a few files together with a small test change.
+          '2': New logic, a change reaching across several modules, or a change to an external contract.
+          '3': 'A broad cross-cutting change: new files, new modules, a new dependency, or a change to the architecture.'
+        probabilities:
+          '0': 0.0
+          '1': 0.05
+          '2': 0.95
+          '3': 0.0
+      observed_at: '2026-12-27T18:28:35+09:00'
+    pre_survey_estimate:
+      files_expected:
+      - src-tauri/src/mux/session/pane/handles.rs
+      - src-tauri/src/mux/session/pane/link_shadow/tests.rs
+      - src-tauri/src/mux/session/pane/tests.rs
+      - src-tauri/src/mux/ipc/handlers/tests.rs
+      - src-tauri/src/mux/ipc/reattach/tests.rs
+      changed_lines_approx: 160
+      new_functions_needed: false
+      new_files_needed: false
+      new_dependencies_needed: false
+      covering_tests_exist: false
+      spillover_modules:
+      - src-tauri/src/mux/upgrade.rs
+      work_still_required: true
+      test_change_kind: new_behavior_tests
+      added_test_cases_approx: 5
+      body_change_kind: new_logic
+      change_containment: single_function
+      caller_and_dependency_count: 8
+      changes_external_contract: false
+      changes_behavior: true
+follow_up_drafts: []
+lessons_candidates:
+- 受け入れ条件が、term_core が扱わないモード (application keypad) を term_core で確かめることを求めていた。implementer は task0001 の報告でこの食い違いを伝えていたが、仕様を直したのは verify の round 1 が失敗した後だった
+- review の round 2 で medium の指摘として残ったテストの確認不足 2 件が、直後の verify の round 2 で TS-5 と TS-7 の失敗になった。medium の指摘は自動修正の対象外のため、verify まで直されなかった
+- agy は review の round 3 の全観点で rate_limited、verify の相談で終了コード 75 となり、いずれも codex が代わりに回答した

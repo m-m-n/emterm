@@ -1,0 +1,160 @@
+schema_version: 1
+feature: mux-alt-screen-input-mode-restore
+phase: create-spec
+status: completed
+generation: 1
+base_revision: 3ca096c96460a84672147065e96d2da9f4f9f53c
+last_input_digest: sha256:59d7830c0004472ba0d35b52f693adad73765070b64a59b5cf726b461e8265c1
+active_request_id: null
+packets:
+  create-spec-q0001:
+    status: answered
+    issued_at: '2026-12-27T18:33:58+09:00'
+    questions:
+    - question_id: q-stale-mouse-mode
+      status: answered
+    - question_id: q-unsupported-modes
+      status: answered
+    - question_id: q-main-buffer
+      status: answered
+    - question_id: q-placement
+      status: answered
+    - question_id: q-design-step
+      status: answered
+answers:
+  q-stale-mouse-mode:
+    packet_id: create-spec-q0001
+    answered_at: '2026-12-27T18:33:58+09:00'
+    source: batch-codex-consultation
+    answer_mode: single_select
+    selected_option_ids:
+    - append_only
+    freeform: null
+    normalized_answer: Codex 相談で append_only を推奨。通常画面で有効にしたマウスのモードを代替画面の中で解除した場合に古いモードが残る条件は確認できるが、実際に起きた事例が無いため、明示的な解除列は加えない。仮定として記録
+  q-unsupported-modes:
+    packet_id: create-spec-q0001
+    answered_at: '2026-12-27T18:33:58+09:00'
+    source: batch-codex-consultation
+    answer_mode: single_select
+    selected_option_ids:
+    - out_of_scope
+    freeform: null
+    normalized_answer: Codex 相談で out_of_scope を推奨。vt100 が保持しない 1004 と 1007、重ねて有効にした 1000/1002/1003 の個別の復元は対象外とする。仮定として記録
+  q-main-buffer:
+    packet_id: create-spec-q0001
+    answered_at: '2026-12-27T18:33:58+09:00'
+    source: batch-codex-consultation
+    answer_mode: single_select
+    selected_option_ids:
+    - alt_only
+    freeform: null
+    normalized_answer: Codex 相談で alt_only を推奨。入力モードを加えるのは代替画面のダンプだけとし、通常画面のダンプは変えない。仮定として記録
+  q-placement:
+    packet_id: create-spec-q0001
+    answered_at: '2026-12-27T18:33:58+09:00'
+    source: batch-codex-consultation
+    answer_mode: single_select
+    selected_option_ids:
+    - shadow_parser_dump
+    freeform: null
+    normalized_answer: Codex 相談で shadow_parser_dump を推奨。5 か所の呼び出し元が共通で使う ShadowParser::screen_dump に入れる。ホットアップグレード後の shadow parser にもモードが引き継がれる。仮定として記録
+  q-design-step:
+    packet_id: create-spec-q0001
+    answered_at: '2026-12-27T18:33:58+09:00'
+    source: batch-decision-table
+    answer_mode: single_select
+    selected_option_ids:
+    - skip
+    freeform: null
+    normalized_answer: batch-policies.yaml の create-spec.design-step=decide_autonomously。画面の見た目を変えないため skip
+worker_runs:
+- request_id: create-spec-run-0001
+  worker: requirements-analyst
+  status: completed
+  input_digest: sha256:fa4b674f8a4daa93af074dbf77b99aee4b51d5bd1735e695f59fd521d1e6adbd
+  output_digest: sha256:fe96698d0c961e541109da9d7d2b1f72ef7cdedfb4c868ffd3c2623591279a49
+  dispatch_digest_inputs:
+    CLAUDE.md: sha256:05afe1b23d63c1c48dc84ed05626a2b75917462ef9345d314fc009cf6c948386
+    Cargo.toml: sha256:2298e42884286bdb7d80b31bade40fdcbcad1007e7be5f1f069b2880a6aeabfc
+    LICENSE: sha256:a8987fee7d477add12050301baac10d48ae16a56355dd778efbe17975fad40e4
+    package.json: sha256:fa07c577f43a93b258c57fff69d2c109264cbe711b0f8026d077f367a878e629
+    src-tauri/Cargo.toml: sha256:f9c7eaf3ef51852bb4d9e30f92bf4a848c556f4acf32d4cb242ab5770dbfe481
+    test/README.md: sha256:fc936a6f73c94072d2862e6e1387ed9c16968db11b1a5d8cbace03f4fe1ecf62
+    plugin:references/contracts/analyst-contract.md: sha256:3561accc050f278ee26c3e38c7d2af6a2134f50837a5be9e9552f8d3778e1f3a
+    src-tauri/src/mux/ipc/handlers/mod.rs: sha256:6f85a2287e6e29ed8d3d58eede4c11e3d32cab847bd983bc3edf05cfae6b8aa4
+    src-tauri/src/mux/ipc/reattach.rs: sha256:a55b3a3f37303c14f501753dfa5c07fe43b585fa2f40c3633db49f298ff3452e
+    src-tauri/src/mux/session/pane/handles.rs: sha256:14575df0afe464ffe69c347f73c409108bc7520f8954870689cdca99ee122060
+    src-tauri/src/mux/session/pane/link_shadow.rs: sha256:f0d44e868726c3706e73a74cd456d0130c02e8b8d314562461b26987b82b23d7
+    src-tauri/src/mux/session/pane/mod.rs: sha256:c6bd980638d08d9de29bc75dee6568f75e22b9854f18031e8be70d4346656fc7
+    src-tauri/src/mux/session/pane/output_target.rs: sha256:f494d26d8f4b8a7a77dc8c693a50e89b4863969795ca1e5e37bdb98b8a6a3fff
+    src-tauri/src/mux/snapshot_bytes.rs: sha256:08f634117b07bf2f93c32be644f7d85bce878ac4c2bb4e55d2aa7861f959e46c
+  self_write_set: []
+- request_id: create-spec-run-0002
+  worker: spec-writer
+  status: completed
+  input_digest: sha256:dc1618a8520d3d4456792e3393d426304cf9f68fd1f494eda3650787b26bf106
+  output_digest: sha256:347afdcda14961c0f50b4fdc0c0c5cc647ad146887372630e78597f9d1e8e21f
+  dispatch_digest_inputs:
+    plugin:references/contracts/spec-writer-contract.md: sha256:1c79b0b5775e7b0757604d3bb54e2158a8551884ab403bc4ae28140f69dab1e9
+    plugin:references/templates/spec-document.md: sha256:a9a7c6c0e99228cfe7dd1c1cee215465167d488009e6748046e8ab26fd93b469
+  self_write_set:
+  - feature-docs/mux-alt-screen-input-mode-restore/SPEC.md
+- request_id: create-spec-run-0003
+  worker: requirements-analyst
+  status: discarded_stale
+  input_digest: sha256:be02421e2fa993ae28e4c9dc0a29cb98c9a116a48e4c2011d04c4a2045b770f9
+  output_digest: null
+  dispatch_digest_inputs:
+    CLAUDE.md: sha256:05afe1b23d63c1c48dc84ed05626a2b75917462ef9345d314fc009cf6c948386
+    Cargo.toml: sha256:2298e42884286bdb7d80b31bade40fdcbcad1007e7be5f1f069b2880a6aeabfc
+    LICENSE: sha256:a8987fee7d477add12050301baac10d48ae16a56355dd778efbe17975fad40e4
+    package.json: sha256:fa07c577f43a93b258c57fff69d2c109264cbe711b0f8026d077f367a878e629
+    src-tauri/Cargo.toml: sha256:f9c7eaf3ef51852bb4d9e30f92bf4a848c556f4acf32d4cb242ab5770dbfe481
+    test/README.md: sha256:fc936a6f73c94072d2862e6e1387ed9c16968db11b1a5d8cbace03f4fe1ecf62
+    feature-docs/mux-alt-screen-input-mode-restore/SPEC.md: sha256:5d6dab6d11f5f27c55659dd708ec37be6418b9a5459d38ef38807e025c1c1b64
+    plugin:references/contracts/analyst-contract.md: sha256:3561accc050f278ee26c3e38c7d2af6a2134f50837a5be9e9552f8d3778e1f3a
+    feature-docs/mux-alt-screen-input-mode-restore/phase-state/rework.yaml: sha256:175b76e043420ff292d04580a9e12dd175816211bd4686178a6eb059945e6509
+    src-tauri/src/mux/session/pane/handles.rs: sha256:378631144e3dea42c8c46277892fabe381d13da1c596c4670eed94a535bb5155
+    src-tauri/src/mux/session/pane/link_shadow.rs: sha256:d2853bd2c6dba6976d146784aa9aade15ab36f0626d40a1119f02daf0276ec66
+    crates/term_core/src/csi_dispatch.rs: sha256:ba4b8ee7b6d563beecef2580525c5741da3de4b26e86350369001007f8b0d8e1
+- request_id: create-spec-run-0004
+  worker: requirements-analyst
+  status: completed
+  input_digest: sha256:bf67119e251c3e393081ee518caaa64f2fb6440de915667dd99e1c39f94f8235
+  output_digest: sha256:ffd1819ba1ce5bb082a1a7379f730eeabc2ec9ef45ba0bb215c9cbc6730448fe
+  dispatch_digest_inputs:
+    CLAUDE.md: sha256:05afe1b23d63c1c48dc84ed05626a2b75917462ef9345d314fc009cf6c948386
+    Cargo.toml: sha256:2298e42884286bdb7d80b31bade40fdcbcad1007e7be5f1f069b2880a6aeabfc
+    LICENSE: sha256:a8987fee7d477add12050301baac10d48ae16a56355dd778efbe17975fad40e4
+    package.json: sha256:fa07c577f43a93b258c57fff69d2c109264cbe711b0f8026d077f367a878e629
+    src-tauri/Cargo.toml: sha256:f9c7eaf3ef51852bb4d9e30f92bf4a848c556f4acf32d4cb242ab5770dbfe481
+    test/README.md: sha256:fc936a6f73c94072d2862e6e1387ed9c16968db11b1a5d8cbace03f4fe1ecf62
+    feature-docs/mux-alt-screen-input-mode-restore/SPEC.md: sha256:5d6dab6d11f5f27c55659dd708ec37be6418b9a5459d38ef38807e025c1c1b64
+    plugin:references/contracts/analyst-contract.md: sha256:3561accc050f278ee26c3e38c7d2af6a2134f50837a5be9e9552f8d3778e1f3a
+    feature-docs/mux-alt-screen-input-mode-restore/phase-state/rework.yaml: sha256:abcb2eb0af29213ffc2d21ba154465048b5f1949b8cbe8534ee635cf82225413
+    src-tauri/src/mux/session/pane/handles.rs: sha256:378631144e3dea42c8c46277892fabe381d13da1c596c4670eed94a535bb5155
+    src-tauri/src/mux/session/pane/link_shadow.rs: sha256:d2853bd2c6dba6976d146784aa9aade15ab36f0626d40a1119f02daf0276ec66
+    crates/term_core/src/csi_dispatch.rs: sha256:ba4b8ee7b6d563beecef2580525c5741da3de4b26e86350369001007f8b0d8e1
+  self_write_set: []
+- request_id: create-spec-run-0005
+  worker: spec-writer
+  status: completed
+  input_digest: sha256:59d7830c0004472ba0d35b52f693adad73765070b64a59b5cf726b461e8265c1
+  output_digest: sha256:94bb34e2ea9cc9b97404912d27d1fe814b4f9f04290440a700572ba2fc8cf003
+  dispatch_digest_inputs:
+    plugin:references/contracts/spec-writer-contract.md: sha256:1c79b0b5775e7b0757604d3bb54e2158a8551884ab403bc4ae28140f69dab1e9
+    plugin:references/templates/spec-document.md: sha256:a9a7c6c0e99228cfe7dd1c1cee215465167d488009e6748046e8ab26fd93b469
+  self_write_set:
+  - feature-docs/mux-alt-screen-input-mode-restore/SPEC.md
+artifacts:
+- path: feature-docs/mux-alt-screen-input-mode-restore/SPEC.md
+  sha256: sha256:5d6dab6d11f5f27c55659dd708ec37be6418b9a5459d38ef38807e025c1c1b64
+  produced_by: create-spec-run-0002
+- path: feature-docs/mux-alt-screen-input-mode-restore/SPEC.md
+  sha256: sha256:861a0be23332f5e8ef5095fcc12ae6c63e471206023a66336be6d9ebc5195d00
+  produced_by: create-spec-run-0005
+patches: []
+progress_fingerprint: null
+stale_redispatch_count: 0
+resolved_input_cache: {}
+last_error: null

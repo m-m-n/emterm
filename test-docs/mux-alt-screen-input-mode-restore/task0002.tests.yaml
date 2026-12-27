@@ -1,0 +1,32 @@
+task_id: task0002
+baseline_failures: []
+final_failures: []
+acceptance_tests:
+  AC-1:
+    tests:
+      - mux::ipc::handlers::tests::a_snapshot_without_input_modes_disables_those_of_the_previous_one
+    red_confirmed: true
+    red_reason: "the task changes test code over a correct implementation, so the red is the temporary change of AC-2: with ESC[?1l removed from the replayed bytes, the test failed after the second replay with application_cursor: true, expected false"
+  AC-2:
+    tests:
+      - mux::ipc::handlers::tests::a_snapshot_without_input_modes_disables_those_of_the_previous_one
+    red_confirmed: true
+    red_reason: "temporary change (ESC[?1l removed from the bytes the test client replays): failed after the second replay, left application_cursor: true, right application_cursor: false, all other modes off on both sides"
+  AC-3:
+    tests:
+      - mux::session::pane::link_shadow::tests::a_linked_alt_screen_dump_appends_the_input_modes_after_the_osc8_state
+    red_confirmed: true
+    red_reason: "the task changes test code over a correct implementation, so the red is the two temporary changes of AC-4; the dump differed from the expected bytes under each"
+  AC-4:
+    tests:
+      - mux::session::pane::link_shadow::tests::a_linked_alt_screen_dump_appends_the_input_modes_after_the_osc8_state
+    red_confirmed: true
+    red_reason: "temporary change 1 (closing OSC 8 at the start of the annotated dump left out): failed, the dump started with the screen contents instead of ESC]8;; ESC\\. Temporary change 2 (OSC 8 directly before the linked text left out): failed, the dump had no opening OSC 8 before the text 'link'"
+  AC-5:
+    tests: []
+    red_confirmed: false
+    red_reason: "the criterion is a property of the committed diff, checked by reading it: it holds no temporary change and touches only the test-only oracle module and the test file; no executable red exists"
+  AC-6:
+    tests: []
+    red_confirmed: false
+    red_reason: "the criterion is the whole library suite and the check without default features; no red exists for it, the inherited code had no failing test"
