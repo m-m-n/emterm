@@ -1,0 +1,177 @@
+round: 3
+executed_at: '2026-12-27T19:37:18+09:00'
+scope:
+  review_mode: diff
+  base_commit: 42e44bbaec2d1f61dc51f2d4c490b21d478ab91d
+  head_commit: 0200585c6d82df9fce930ddb1e618086321bac99
+  changed_files:
+  - src-tauri/src/mux/ipc/handlers/tests.rs
+  - src-tauri/src/mux/ipc/reattach/tests.rs
+  - src-tauri/src/mux/session/pane/handles.rs
+  - src-tauri/src/mux/session/pane/link_shadow.rs
+  - src-tauri/src/mux/session/pane/link_shadow/tests.rs
+  - src-tauri/src/mux/session/pane/tests.rs
+  - test-docs/mux-alt-screen-input-mode-restore/task0001.tests.yaml
+  - test-docs/mux-alt-screen-input-mode-restore/task0002.tests.yaml
+  deleted_files: []
+plan:
+  floor:
+  - comprehensive
+  - security
+  - spec
+  discretionary: []
+  cross_validation: false
+perspective_runs:
+- run_id: comprehensive#0
+  perspective: comprehensive
+  role: primary
+  source: agy
+  model: gemini-4-carbon
+  effort: high
+  status: skipped
+  skip_reason: rate_limited
+- run_id: security#0
+  perspective: security
+  role: primary
+  source: agy
+  model: gemini-4-carbon
+  effort: high
+  status: skipped
+  skip_reason: rate_limited
+- run_id: spec#0
+  perspective: spec
+  role: primary
+  source: agy
+  model: gemini-4-neon
+  effort: xhigh
+  status: skipped
+  skip_reason: rate_limited
+- run_id: comprehensive#1
+  perspective: comprehensive
+  role: primary
+  source: codex
+  model: gpt-6.3-astra
+  effort: high
+  status: completed
+- run_id: security#1
+  perspective: security
+  role: primary
+  source: codex
+  model: gpt-6.2-astra
+  effort: xhigh
+  status: completed
+- run_id: spec#1
+  perspective: spec
+  role: primary
+  source: codex
+  model: gpt-6.2-sol
+  effort: xhigh
+  status: completed
+- run_id: evaluator
+  role: evaluator
+  source: claude
+  status: completed
+findings:
+- stable_id: 5005f7f4c78c4075
+  severity: medium
+  category: comprehensive
+  file: src-tauri/src/mux/session/pane/link_shadow.rs
+  line: 657
+  title: テスト用クライアントの application cursor の適用が、実際のクライアントの復元処理と一致しない可能性がある
+  description: 'テスト用の ModeClient は、reset_and_replay_segments が返すモードアクションから DECCKM
+    (application cursor) の状態を自分で取り出して保持します。comprehensive#1 は、実際のクライアントの tabs/replay.rs
+    にある apply_offthread_swap が、復元したコアに交換するときにこのモードアクションを適用しないと報告しています。
+
+
+    差分から確かめられたのは、ModeClient が application cursor を独自に適用していることと、追加されたテストに実際のクライアントの復元処理を通るものが無いことです。apply_offthread_swap
+    がモードアクションを捨てているかどうかは、読み取り予算の 10 ファイルを使い切ったため確かめていません。
+
+
+    報告が事実であれば、daemon が ESC[?1h や ESC[?1l を送っても、この経路の切替ではカーソルキーの送信形式に反映されません。その場合も、今回のテストはすべて成功します。FR5
+    と FR6 の application cursor について、利用者から見た効果が得られない経路が残ることになります。
+
+
+    報告のうち application keypad の部分は、不具合として扱いません。SPEC の A6 は、term_core が application
+    keypad を扱わず、変更もしないと定めています。確かめ方に vt100 パーサーを使うことも、SPEC の AC-1 と FR5 のとおりです。'
+  suggestion: まず tabs/replay.rs の apply_offthread_swap とその呼び出し元を読み、reset_and_replay_segments
+    の戻り値が、通常の出力を処理するときと同じモードアクションの処理に渡るかを確かめてください。渡っていれば、この指摘は取り下げて構いません。渡っていなければ、コアの交換時にモードアクションを適用し、切替後のカーソルキーが
+    ESC O A の形式で送られることを確かめるテストを加えてください。クライアント側の変更は現在の SPEC の対象ファイルに含まれないため、この機能で直すか別の課題にするかを先に決める必要があります。
+  reproduction: null
+  reproduction_alternates: []
+  reproduction_overflow: false
+  sources:
+  - codex:comprehensive
+  confidence: 50
+  resolution: unresolved
+  resolution_reason: 'medium severity: outside the R4 auto-fix candidate gate (critical/high
+    only)。オーケストレーターがコードを読んで確かめた結果: apply_offthread_swap は replay.actions を使わないが、通常の出力の処理
+    (tabs/output_pipeline.rs) も戻り値のモードアクションを使わず、矢印キーは常に ESC[A の形式で送る (pty/input.rs)。クライアントは切替の前後とも
+    DECCKM を扱わないため、復元経路だけの不具合でも今回の変更による退行でもない'
+evaluation:
+  round_summary: 'critical / high の指摘はありません。medium を 1 件残し、1 件を外しました。残した 1 件は、中心となる主張を確かめられていません。
+
+
+    残した指摘 (link_shadow.rs:657) は、実際のクライアントが application cursor のモードアクションを適用しない経路があるという報告です。根拠となる
+    tabs/replay.rs は、読み取り予算を使い切ったため読んでいません。予算の内訳は、差分で読んだ変更対象の 8 ファイル、SPEC.md、reviews/round2.yaml
+    です。
+
+
+    外した指摘 (handles.rs:267) は、重ねて有効にしたマウス追跡モードのうち、最後の 1 つしか復元されないという報告です。SPEC の FR5
+    と A3 も同じ動作を前提としており、事実として扱いました。ただし、クリック通知が止まるのは、複数のモードを重ねて有効にし、復元を経たあとで、片方だけを解除して残りを使い続ける場合に限られます。条件が重なる必要があるため、no
+    realistic occurrence としました。SPEC の A3 も、個別の復元を対象外と明記しています。
+
+
+    前回までの未解決の指摘 3 件は、いずれも解消しています。
+
+    - 134423a1d1790c60: ModeClient が application cursor を再生の間で保持し、解除のアクションが返らなければ
+    TS-5 が失敗するようになりました。
+
+    - f03bc6d3019a133f: リンク付きのダンプを、OSC 8 を含む期待値と完全一致で比べるようになりました。
+
+    - 5011c0d0db7e9c98: SPEC の改訂により、application keypad の確かめ方が SPEC と一致しています。今回残した指摘と行は近いですが、内容は別です。
+
+
+    観点ごとの確認状況:
+
+    - comprehensive: not verified — read budget exhausted。変更対象の 8 ファイルの差分は確認し、ほかの問題は見つかりませんでした。報告
+    2 件のうち、tabs/replay.rs に関する 1 件が未確認です。
+
+    - security: corroborated。代替画面のダンプに加わるのは、vt100 が自身の状態から作る制御列だけです。ペインの出力の文字列を加える処理は無く、指摘なしの結果と一致します。
+
+    - spec: corroborated。制御列は代替画面のときだけ末尾に付き、通常画面のダンプは変わりません。TS-1 から TS-7 に対応するテストも差分にあり、指摘なしの結果と一致します。
+
+
+    comprehensive#0、security#0、spec#0 は rate_limited で skipped のため、評価対象の指摘はありません。テストは実行していません。test-docs
+    の記録では、task0001 と task0002 の final_failures はどちらも空です。レビュー出力に指示の埋め込みは見つかりませんでした。'
+  recommended_action: complete
+  action_rationale: critical / high の指摘が無く、daemon 側の実装は SPEC の方式どおりです。前回残っていたテストの確認不足
+    2 件も解消しており、作り直しや再レビューは要りません。残る medium 1 件は未確認のため、完了とする前に tabs/replay.rs の apply_offthread_swap
+    を読んで事実かどうかを確かめることを勧めます。確かめない場合は、ウィンドウ切替後の application cursor が実際のクライアントで反映されるかは未確認であると
+    PR に書いてください。
+dismissed_sites:
+- file: src-tauri/src/mux/session/pane/handles.rs
+  line: 267
+  run_id: comprehensive#1
+  reason: no realistic occurrence
+dismissed_sites_dropped: []
+auto_fix:
+  loops_run: 0
+  applied_total: 0
+  termination: clean
+residual_critical_high: 0
+rework_required: false
+unreviewed_perspectives: []
+partially_reviewed_perspectives: []
+triage_filing:
+  executed: true
+  branch: report
+  filed: []
+  appended: []
+  duplicates_suppressed: []
+  report_path: tmp/sca-triage-mux-alt-screen-input-mode-restore-20261227T103718Z.md
+  failed_package: null
+  failure_reason: null
+  malformed_findings: []
+  listing_dropped_count: 0
+  unattempted_packages: []
+rework_cap: null

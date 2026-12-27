@@ -103,8 +103,8 @@ workflow:
   base_commit: 42e44bbaec2d1f61dc51f2d4c490b21d478ab91d
   completed_at_commit: fca0afdf84cc8f4a746c814db4b12e21a4f9a3dd
 - id: review
-  status: in_progress
-  completed_at_commit: fcbda94839eb557aab77ca6133fd7a6ef13d0473
+  status: completed
+  completed_at_commit: 0200585c6d82df9fce930ddb1e618086321bac99
 - id: verify
   status: pending
   result: fail
@@ -186,8 +186,8 @@ tasks:
       review_round: null
     branch: em-workflow/mux-alt-screen-input-mode-restore/task0002
 review:
-  status: in_progress
-  rounds_completed: 2
+  status: completed
+  rounds_completed: 3
   plan:
     floor:
     - comprehensive
