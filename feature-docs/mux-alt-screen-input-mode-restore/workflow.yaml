@@ -139,8 +139,9 @@ tasks:
     - FR6
     - FR7
     - NFR1
-    status: pending
+    status: in_progress
     notes: null
+    branch: em-workflow/mux-alt-screen-input-mode-restore/task0001
 review:
   status: pending
   rounds_completed: 0
