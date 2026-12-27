@@ -176,7 +176,7 @@ tasks:
     - FR6
     - FR7
     - NFR1
-    status: in_progress
+    status: merged
     notes: null
     provenance:
       source: verify
