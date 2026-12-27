@@ -193,7 +193,7 @@ tasks:
     requirements:
     - NFR1
     - NFR3
-    status: in_progress
+    status: merged
     notes: null
     branch: em-workflow/mux-alt-screen-osc8-restore/task0002
     provenance:
