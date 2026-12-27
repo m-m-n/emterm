@@ -99,14 +99,14 @@ workflow:
   status: completed
   completed_at_commit: 323f95785a198585ccf4ae6b5cb5582a73e815fe
 - id: implement
-  status: completed
+  status: pending
   base_commit: 42e44bbaec2d1f61dc51f2d4c490b21d478ab91d
   completed_at_commit: c8b4b4a00c6612513a448aad21d0b271609043c5
 - id: review
-  status: completed
+  status: pending
   completed_at_commit: fcbda94839eb557aab77ca6133fd7a6ef13d0473
 - id: verify
-  status: failed
+  status: pending
   result: fail
   round: 2
   passed_ids:
@@ -161,6 +161,29 @@ tasks:
     status: merged
     notes: null
     branch: em-workflow/mux-alt-screen-input-mode-restore/task0001
+  task0002:
+    title: Close the two gaps in the input-mode restore tests
+    plan: tasks/task0002.md
+    files:
+    - src-tauri/src/mux/session/pane/link_shadow.rs
+    - src-tauri/src/mux/session/pane/link_shadow/tests.rs
+    skills:
+    - backend-impl
+    domains:
+    - input-handling
+    complexity: low
+    requirements:
+    - FR6
+    - FR7
+    - NFR1
+    status: pending
+    notes: null
+    provenance:
+      source: verify
+      source_ids:
+      - TS-5
+      - TS-7
+      review_round: null
 review:
   status: completed
   rounds_completed: 2
@@ -234,6 +257,7 @@ requirements:
     excluded_reason: null
     tasks:
     - task0001
+    - task0002
     tests:
     - TS-5
   FR7:
@@ -243,6 +267,7 @@ requirements:
     excluded_reason: null
     tasks:
     - task0001
+    - task0002
     tests:
     - TS-7
   NFR1:
@@ -252,6 +277,7 @@ requirements:
     excluded_reason: null
     tasks:
     - task0001
+    - task0002
     tests:
     - TS-8
 batch:
