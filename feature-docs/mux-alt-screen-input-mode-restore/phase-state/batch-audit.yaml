@@ -10,3 +10,12 @@ records:
   freeform: null
   normalized_answer: build_command と test_command は承認済み。新しい記録は不要
   resolution_note: 'gate: create-spec.command-approval; 2 件とも bash_guard.py --list に登録済み; codex_consulted: false'
+- question_id: "implement.wake-decline"
+  packet_id: null
+  answered_at: "2026-12-27T18:46:00+09:00"
+  source: "batch-safe-default"
+  answer_mode: "freeform"
+  selected_option_ids: []
+  freeform: null
+  normalized_answer: "files への追加なし"
+  resolution_note: "task_id: task0001; 追加するパスの指定が無い（欠けている要素: path）。報告の内容は AC-1 の確認方法: term_core には application cursor と application keypad のモードのビットが無いため、試験は前者を再生が返すモード通知で、後者を同じスナップショットを与えた vt100 パーサーで確かめている"
