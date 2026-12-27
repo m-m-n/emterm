@@ -106,31 +106,29 @@ workflow:
   status: completed
   completed_at_commit: fcbda94839eb557aab77ca6133fd7a6ef13d0473
 - id: verify
-  status: in_progress
+  status: failed
   result: fail
-  round: 1
+  round: 2
   passed_ids:
-  - TS-5
+  - TS-1
+  - TS-2
+  - TS-3
+  - TS-4
   - TS-6
-  - TS-7
   - TS-8
-  - AC-5
+  - AC-1
+  - AC-2
+  - AC-3
+  - AC-4
   - AC-6
-  - AC-7
-  verified_commit: a6ee7a533388db5f852f46fccce89c3636c73e5d
+  verified_commit: 6a6a97f40db9b76f1a7e04edeeebc3d071c3f313
   failed_items:
-  - id: TS-1
+  - id: TS-5
     category: spec
-    note: テストは成功。ただし期待結果は term_core で全モードが有効になることで、term_core は application keypad（ESC = / ESC >）を扱わないため、この 1 つは vt100 パーサーでしか確かめていない。マウス通知・bracketed paste・application cursor の通知は term_core で確認済み。SPEC の AC-1 / FR5 と「term_core は変更しない」が両立しない
-  - id: TS-2
+    note: テストは成功。ただし application cursor の解除は確かめられていない。テスト補助 application_cursor() が再生のたびに false から始まるため、2 つ目のスナップショットで解除のモードアクションが返らなくても通る（AC-5、レビュー指摘 134423a1d1790c60）。実装の不具合は見つかっていない
+  - id: TS-7
     category: spec
-    note: TS-1 と同じ理由（SPEC の AC-2 / FR5。再アタッチの 2 か所のダンプ）
-  - id: TS-3
-    category: spec
-    note: TS-1 と同じ理由（SPEC の AC-3 / FR5。非表示からの復帰）
-  - id: TS-4
-    category: spec
-    note: TS-1 と同じ理由（SPEC の AC-4 / FR5。ホットアップグレード）
+    note: テストは成功。ただし OSC 8 リンク付きの代替画面のダンプは OSC 8 を除いてから本体を比べているため、現状のダンプとのバイト単位の一致は確かめられていない（AC-7 / FR7、レビュー指摘 f03bc6d3019a133f）。実装の不具合は見つかっていない
 - id: retrospect
   status: pending
 tasks:
@@ -261,12 +259,14 @@ batch:
   review_rework:
     finding_counts: {}
   verify_rework:
-    rounds: 1
+    rounds: 2
     failed_id_counts:
       TS-1: 1
       TS-2: 1
       TS-3: 1
       TS-4: 1
+      TS-5: 1
+      TS-7: 1
   infra_resume:
     rounds: 0
     cap: 2

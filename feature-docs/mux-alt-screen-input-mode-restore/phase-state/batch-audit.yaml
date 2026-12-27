@@ -28,3 +28,12 @@ records:
   freeform: null
   normalized_answer: "TS-1〜TS-4 を fail と記録し、SPEC の文言を実態に合わせてから再検証する"
   resolution_note: "gate: verify の TS-1〜TS-4 の判定; 選択肢: A) pass と記録し PR に未達の点を書く, B) fail と記録し SPEC を直して再検証する, C) fail と記録し term_core に application keypad を追加する; choice: B; codex_consulted: true（agy は終了コード 75、codex gpt-6.3-astra が回答）; 要点: 受け入れ条件は term_core での全モードの復元を求めるが、試験は application keypad を vt100 パーサーで確かめており、合格の記録は条件と矛盾する。C は term_core を変更しない制約に反する; opus_escalation: false"
+- question_id: "verify.scenario-judgment-round2"
+  packet_id: null
+  answered_at: "2026-12-27T19:21:15+09:00"
+  source: "batch-codex-consultation"
+  answer_mode: "freeform"
+  selected_option_ids: []
+  freeform: null
+  normalized_answer: "TS-5 と TS-7 を fail と記録し、テストを直して再検証する"
+  resolution_note: "gate: verify の TS-5 と TS-7 の判定; 選択肢: A) 両方 pass と記録し確認不足を PR に書く, B) TS-5 だけ fail と記録しテストを直す, C) TS-5 と TS-7 を fail と記録しテストを直す; choice: C; codex_consulted: true（agy は終了コード 75、codex gpt-6.3-astra が回答）; 要点: TS-5 は application cursor の解除アクションの有無を区別できず、TS-7 はリンク付きのダンプ本体のバイト一致を観測していない。別のテストによる裏付けはあるが、期待結果の一部が未観測のため合格とは記録しない; opus_escalation: false"
