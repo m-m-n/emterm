@@ -1,11 +1,11 @@
 schema_version: 1
 feature: mux-alt-screen-osc8-restore
 phase: create-spec
-status: dispatching
+status: completed
 generation: 1
 base_revision: e74eb65eacdb24599fa882b02cee8a10c2c6c873
 last_input_digest: sha256:04927707450a2dfc030c210734bd13679142acb65b24f987f8f24bd98e764b27
-active_request_id: create-spec-run-0003
+active_request_id: null
 packets:
   create-spec-q0001:
     status: answered
@@ -32,8 +32,7 @@ answers:
     selected_option_ids:
     - second_grid_embed
     freeform: null
-    normalized_answer: Codex 相談 2 回で second_grid_embed を採用。vt100 のダンプを変えずに OSC 8 だけを差し込むため、文字・色・カーソルが現状と一致し、リンクの位置計算も同じ
-      vt100 に揃う。overlay（term_core で追跡して上書き）は画面切替と右端の折り返しの扱いが vt100 と食い違い、force_redraw（一時リサイズ）はアプリの再描画に依存するため採らない。仮定として記録
+    normalized_answer: Codex 相談 2 回で second_grid_embed を採用。vt100 のダンプを変えずに OSC 8 だけを差し込むため、文字・色・カーソルが現状と一致し、リンクの位置計算も同じ vt100 に揃う。overlay（term_core で追跡して上書き）は画面切替と右端の折り返しの扱いが vt100 と食い違い、force_redraw（一時リサイズ）はアプリの再描画に依存するため採らない。仮定として記録
   q-feed-scope:
     packet_id: create-spec-q0001
     answered_at: '2026-12-27T14:21:24+09:00'
@@ -42,8 +41,7 @@ answers:
     selected_option_ids:
     - always_tokenize
     freeform: null
-    normalized_answer: Codex 相談で always_tokenize を推奨。読み取りの途中で分かれた制御列を取りこぼさないため、通常画面の出力も字句解析し、リンク用グリッドへは代替画面の出力と画面切替・RIS
-      だけを渡す。仮定として記録
+    normalized_answer: Codex 相談で always_tokenize を推奨。読み取りの途中で分かれた制御列を取りこぼさないため、通常画面の出力も字句解析し、リンク用グリッドへは代替画面の出力と画面切替・RIS だけを渡す。仮定として記録
   q-dump-block-scope:
     packet_id: create-spec-q0001
     answered_at: '2026-12-27T14:21:24+09:00'
@@ -61,8 +59,7 @@ answers:
     selected_option_ids:
     - plain_until_resync
     freeform: null
-    normalized_answer: Codex 相談で plain_until_resync を推奨。リンク追跡の異常後は、?1049h または RIS
-      で位置が揃うまでリンク無しのダンプを返す。仮定として記録
+    normalized_answer: Codex 相談で plain_until_resync を推奨。リンク追跡の異常後は、?1049h または RIS で位置が揃うまでリンク無しのダンプを返す。仮定として記録
   q-flag-cluster:
     packet_id: create-spec-q0001
     answered_at: '2026-12-27T14:21:24+09:00'
@@ -80,8 +77,7 @@ answers:
     selected_option_ids:
     - skip
     freeform: null
-    normalized_answer: batch-policies.yaml の create-spec.design-step=decide_autonomously。画面の見た目を変えないため
-      skip
+    normalized_answer: batch-policies.yaml の create-spec.design-step=decide_autonomously。画面の見た目を変えないため skip
 worker_runs:
 - request_id: create-spec-run-0001
   worker: requirements-analyst
