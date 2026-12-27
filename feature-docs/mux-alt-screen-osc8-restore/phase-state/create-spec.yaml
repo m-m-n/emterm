@@ -3,9 +3,9 @@ feature: mux-alt-screen-osc8-restore
 phase: create-spec
 status: dispatching
 generation: 1
-base_revision: 0c895ca649b14ce3afc005212062c613e0642c33
-last_input_digest: sha256:8b1ca2410d1c8bf697746fdaac5097cd1e31149981c0efeccc2034e44d679ef9
-active_request_id: null
+base_revision: 4020b335046ad2d9667b4a731f408fb768d56a00
+last_input_digest: sha256:337fffd8aef4ce75579d35ca0f6bb738988cb41b4880626ed510b2c4c479ce95
+active_request_id: create-spec-run-0002
 packets:
   create-spec-q0001:
     status: answered
@@ -83,6 +83,26 @@ worker_runs:
   worker: requirements-analyst
   status: failed
   input_digest: sha256:8b1ca2410d1c8bf697746fdaac5097cd1e31149981c0efeccc2034e44d679ef9
+  output_digest: null
+  dispatch_digest_inputs:
+    CLAUDE.md: sha256:05afe1b23d63c1c48dc84ed05626a2b75917462ef9345d314fc009cf6c948386
+    Cargo.toml: sha256:2298e42884286bdb7d80b31bade40fdcbcad1007e7be5f1f069b2880a6aeabfc
+    LICENSE: sha256:a8987fee7d477add12050301baac10d48ae16a56355dd778efbe17975fad40e4
+    package.json: sha256:fa07c577f43a93b258c57fff69d2c109264cbe711b0f8026d077f367a878e629
+    plugin:references/contracts/analyst-contract.md: sha256:3561accc050f278ee26c3e38c7d2af6a2134f50837a5be9e9552f8d3778e1f3a
+    src-tauri/Cargo.toml: sha256:6ada78342bb1be2e46ff4900829e17e851703f6e6cc90a55565d3a2508dbb6a6
+    src-tauri/src/mux/ipc/handlers/mod.rs: sha256:704d93a98427c88d53a2f098596481ca213f82440b2ae0f86801fc05b78c2be6
+    src-tauri/src/mux/ipc/pty_spawn/mod.rs: sha256:5356669d58d0f1437baea24e2e7e9c41c13c89eb494c60649eebd13ab9b07b13
+    src-tauri/src/mux/ipc/reattach.rs: sha256:fd0f997c1ee8891b57e78d2900956cc93ae197024c43b074e9262aea5d7427bf
+    src-tauri/src/mux/session/pane/handles.rs: sha256:5c3e8fe760d5cebc95cb99d0aaed6efed1ac41e8146e5f7e930df76409299651
+    src-tauri/src/mux/session/pane/mod.rs: sha256:3fcdb05e61940f8a2d9fa6eff331f8a4012bc579d12f4a1132e44655132d0fd9
+    src-tauri/src/mux/session/pane/output_target.rs: sha256:ca18ea1e04040848282d2dba4a080897f018653edeefe98b75d0591b7b92a9ec
+    src-tauri/src/mux/snapshot_bytes.rs: sha256:08f634117b07bf2f93c32be644f7d85bce878ac4c2bb4e55d2aa7861f959e46c
+    test/README.md: sha256:fc936a6f73c94072d2862e6e1387ed9c16968db11b1a5d8cbace03f4fe1ecf62
+- request_id: create-spec-run-0002
+  worker: requirements-analyst
+  status: dispatched
+  input_digest: sha256:337fffd8aef4ce75579d35ca0f6bb738988cb41b4880626ed510b2c4c479ce95
   output_digest: null
   dispatch_digest_inputs:
     CLAUDE.md: sha256:05afe1b23d63c1c48dc84ed05626a2b75917462ef9345d314fc009cf6c948386
