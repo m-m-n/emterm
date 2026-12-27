@@ -37,7 +37,7 @@ type Link = Arc<(String, String)>;
 struct LinkTable {
     by_number: HashMap<u32, Link>,
     by_link: HashMap<Link, u32>,
-    free: Vec<u32>,
+    /// Where the search for the next free number starts.
     next: u32,
     sweep_at: usize,
 }
@@ -47,20 +47,24 @@ impl LinkTable {
         Self {
             by_number: HashMap::new(),
             by_link: HashMap::new(),
-            free: Vec::new(),
             next: 1,
             sweep_at: SWEEP_FLOOR,
         }
     }
 
+    /// Numbers are handed out in a cycle, so a removed one returns only
+    /// after the cycle wraps: a cell erased under the removed link keeps its
+    /// colour. `None` when every number is in use.
     fn insert(&mut self, link: Link) -> Option<u32> {
-        let number = match self.free.pop() {
-            Some(number) => number,
-            None if self.next <= MAX_LINK_NUMBER => {
-                self.next += 1;
-                self.next - 1
+        if self.by_number.len() >= MAX_LINK_NUMBER as usize {
+            return None;
+        }
+        let number = loop {
+            let number = self.next;
+            self.next = number % MAX_LINK_NUMBER + 1;
+            if !self.by_number.contains_key(&number) {
+                break number;
             }
-            None => return None,
         };
         self.by_number.insert(number, link.clone());
         self.by_link.insert(link, number);
@@ -70,13 +74,11 @@ impl LinkTable {
     /// Drop every entry whose number is not in `live`, and set the size of
     /// the next sweep to twice what is left.
     fn sweep(&mut self, live: &HashSet<u32>) {
-        let free = &mut self.free;
         let by_link = &mut self.by_link;
         self.by_number.retain(|number, link| {
             let keep = live.contains(number);
             if !keep {
                 by_link.remove(link);
-                free.push(*number);
             }
             keep
         });
@@ -107,10 +109,17 @@ struct LinkState {
     in_step: bool,
     /// Whether the pane has ever opened a tracked link.
     ever_linked: bool,
-    /// A C0 byte was discarded inside the string being tokenized.
+    /// The string being tokenized holds a control character: a C0 byte the
+    /// tokenizer discarded, or the CAN or SUB that cuts it short.
     swallowed_control: bool,
+    /// The current chunk passed something to `grid`, so it may have freed a
+    /// link.
+    fed_grid: bool,
     /// Set by the `execute` callback.
     executed: bool,
+    /// Sweeps run so far.
+    #[cfg(test)]
+    sweeps: usize,
 }
 
 impl LinkState {
@@ -123,7 +132,10 @@ impl LinkState {
             in_step: true,
             ever_linked: false,
             swallowed_control: false,
+            fed_grid: false,
             executed: false,
+            #[cfg(test)]
+            sweeps: 0,
         }
     }
 
@@ -131,6 +143,7 @@ impl LinkState {
         if !self.pending.is_empty() {
             self.grid.process(&self.pending);
             self.pending.clear();
+            self.fed_grid = true;
         }
     }
 
@@ -173,8 +186,19 @@ impl LinkState {
         self.table.insert(link)
     }
 
+    /// Sweep if there is anything to remove from.
+    fn sweep_tracked(&mut self) {
+        if !self.table.by_number.is_empty() {
+            self.sweep();
+        }
+    }
+
     /// Remove the links that neither the grid nor the current link refer to.
     fn sweep(&mut self) {
+        #[cfg(test)]
+        {
+            self.sweeps += 1;
+        }
         self.flush();
         // Only the alternate grid ever holds characters. While the main
         // screen is shown, switch to it and back to read it (mode 47 keeps
@@ -325,8 +349,12 @@ impl LinkTracker {
     pub(super) fn resize(&mut self, rows: u16, cols: u16) {
         self.rows = rows;
         self.cols = cols;
-        let grid = &mut self.state.grid;
-        if catch_unwind(AssertUnwindSafe(|| grid.screen_mut().set_size(rows, cols))).is_err() {
+        let state = &mut self.state;
+        let resized = catch_unwind(AssertUnwindSafe(|| {
+            state.grid.screen_mut().set_size(rows, cols);
+            state.sweep_tracked();
+        }));
+        if resized.is_err() {
             self.recover();
         }
     }
@@ -339,6 +367,8 @@ impl LinkTracker {
         self.state.pending.clear();
         // The rest of the chunk was not read, so the open link is unknown.
         self.state.current = None;
+        // The grid is new, so no cell refers to any link.
+        self.state.table = LinkTable::new();
         self.state.swallowed_control = false;
         self.state.in_step = false;
         log::warn!("shadow link tracker panicked; dumps carry no links until the screen restarts");
@@ -349,10 +379,12 @@ impl LinkTracker {
         if std::mem::take(&mut self.panic_on_next_process) {
             panic!("injected link tracker panic");
         }
+        self.state.fed_grid = false;
         // `vte` silently drops most C0 bytes inside an OSC string, which
         // would turn a link with a control character into a different link.
         // Such a byte is fed on its own: one that reaches no `execute`
-        // callback was swallowed.
+        // callback was swallowed. CAN and SUB make `vte` report the OSC
+        // before the byte itself, so the OSC is marked before they are fed.
         let mut start = 0;
         for (i, &byte) in bytes.iter().enumerate() {
             match byte {
@@ -361,7 +393,15 @@ impl LinkTracker {
                     self.state.swallowed_control = false;
                     start = i + 1;
                 }
-                0x00..=0x1f if !matches!(byte, 0x07 | 0x18 | 0x1a) => {
+                0x18 | 0x1a => {
+                    self.tokenizer.advance(&mut self.state, &bytes[start..i]);
+                    self.state.swallowed_control = true;
+                    self.tokenizer.advance(&mut self.state, &bytes[i..=i]);
+                    // No OSC is open any more.
+                    self.state.swallowed_control = false;
+                    start = i + 1;
+                }
+                0x00..=0x1f if byte != 0x07 => {
                     self.tokenizer.advance(&mut self.state, &bytes[start..i]);
                     self.state.executed = false;
                     self.tokenizer.advance(&mut self.state, &bytes[i..=i]);
@@ -373,6 +413,9 @@ impl LinkTracker {
         }
         self.tokenizer.advance(&mut self.state, &bytes[start..]);
         self.state.flush();
+        if self.state.fed_grid {
+            self.state.sweep_tracked();
+        }
     }
 
     /// The dump of `screen`, the main parser's screen: its formatted

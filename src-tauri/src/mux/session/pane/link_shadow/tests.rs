@@ -332,7 +332,7 @@ fn ac5_links_come_back_after_mode_1049_or_ris_but_not_mode_47() {
 fn ac6_an_excluded_link_is_not_tracked_and_closes_the_open_one() {
     let long = format!("\x1b]8;;https://x/{}\x1b\\", "u".repeat(MAX_LINK_BYTES));
     let many = format!("\x1b]8;;https://x/{}\x1b\\", ";p".repeat(20));
-    let excluded: [(&str, Vec<u8>); 7] = [
+    let excluded: [(&str, Vec<u8>); 9] = [
         ("over 8 KiB", long.into_bytes()),
         ("DEL", b"\x1b]8;;https://x/\x7f\x1b\\".to_vec()),
         ("C1", "\x1b]8;;https://x/\u{85}\x1b\\".as_bytes().to_vec()),
@@ -343,6 +343,8 @@ fn ac6_an_excluded_link_is_not_tracked_and_closes_the_open_one() {
         ),
         ("not UTF-8", b"\x1b]8;;https://x/\xff\x1b\\".to_vec()),
         ("item maximum", many.into_bytes()),
+        ("cut by CAN", b"\x1b]8;;https://x/\x18".to_vec()),
+        ("cut by SUB", b"\x1b]8;;https://x/\x1a".to_vec()),
     ];
     for (name, link) in excluded {
         let mut parser = parser(20, 4, format!("{ALT}{OPEN_A}a").as_bytes());
@@ -414,4 +416,238 @@ fn ac6_the_same_parameters_and_uri_share_one_entry() {
         format!("{ALT}{OPEN_A}a{CLOSE}{OPEN_A}b{OPEN_B}c").as_bytes(),
     );
     assert_eq!(parser.tracked_link_count(), 2);
+}
+
+// ── Cut OSC 8 and prompt removal (task0002) ────────────────────────────────
+
+const CAN_AND_SUB: [char; 2] = ['\x18', '\x1a'];
+
+/// `input` fed whole and split in two at every byte position gives one dump.
+fn assert_splits_agree(input: &str, name: &str) {
+    let bytes = input.as_bytes();
+    let whole = parser(20, 4, bytes).screen_dump();
+    for at in 1..bytes.len() {
+        let mut split = parser(20, 4, &bytes[..at]);
+        split.process(&bytes[at..]);
+        assert_eq!(split.screen_dump(), whole, "{name} split at {at}");
+    }
+}
+
+/// `AC-1`: cut after the second separator.
+fn cut_in_uri(cut: char) -> String {
+    format!("{ALT}{OPEN_A}a\x1b]8;;https://example.com/cut{cut}z")
+}
+
+#[test]
+fn task0002_ac1_an_osc8_cut_after_the_second_separator_is_not_tracked() {
+    for cut in CAN_AND_SUB {
+        let parser = parser(20, 4, cut_in_uri(cut).as_bytes());
+        assert_eq!(parser.tracked_link_count(), 1, "{cut:?}");
+        assert_eq!(dump_cells(&parser), vec![cell(0, 0, "a")], "{cut:?}");
+        let dump = parser.screen_dump();
+        assert!(!dump.windows(3).any(|w| w == b"cut"), "{cut:?}");
+    }
+}
+
+#[test]
+fn task0002_ac1_a_split_cut_osc8_gives_the_same_dump() {
+    for cut in CAN_AND_SUB {
+        assert_splits_agree(&cut_in_uri(cut), &format!("{cut:?}"));
+    }
+}
+
+/// `AC-2`: cuts that change nothing, each followed by one character.
+fn harmless_cuts(cut: char) -> [(&'static str, String); 4] {
+    let open = format!("{ALT}{OPEN_A}a");
+    [
+        ("in the number", format!("{open}\x1b]8{cut}z")),
+        ("in the parameters", format!("{open}\x1b]8;id=x{cut}z")),
+        ("in plain text", format!("{open}{cut}z")),
+        ("in a control sequence", format!("{open}\x1b[3{cut}z")),
+    ]
+}
+
+#[test]
+fn task0002_ac2_a_cut_before_the_second_separator_changes_nothing() {
+    for cut in CAN_AND_SUB {
+        for (name, input) in harmless_cuts(cut) {
+            let mut parser = parser(20, 4, input.as_bytes());
+            assert_eq!(parser.tracked_link_count(), 1, "{name} {cut:?}");
+            assert_eq!(
+                dump_cells(&parser),
+                vec![cell(0, 0, "a"), cell(0, 1, "a")],
+                "{name} {cut:?}"
+            );
+            parser.process(format!("{OPEN_B}b").as_bytes());
+            assert_eq!(dump_cells(&parser)[2], cell(0, 2, "b"), "{name} {cut:?}");
+        }
+    }
+}
+
+#[test]
+fn task0002_ac2_a_link_after_a_cut_osc8_is_tracked() {
+    for cut in CAN_AND_SUB {
+        let input = format!("{ALT}\x1b]8;;https://example.com/cut{cut}{cut}{OPEN_B}b");
+        let parser = parser(20, 4, input.as_bytes());
+        assert_eq!(dump_cells(&parser), vec![cell(0, 0, "b")], "{cut:?}");
+    }
+}
+
+#[test]
+fn task0002_ac2_a_split_harmless_cut_gives_the_same_dump() {
+    for cut in CAN_AND_SUB {
+        for (name, input) in harmless_cuts(cut) {
+            assert_splits_agree(&input, name);
+        }
+    }
+}
+
+/// A 20x4 alternate screen showing two closed links: one at the top left,
+/// one at the bottom right.
+fn two_closed_links() -> ShadowParser {
+    let input = format!("{ALT}{OPEN_A}ab{CLOSE}\x1b[4;15H{OPEN_B}cd{CLOSE}\x1b[H");
+    let parser = parser(20, 4, input.as_bytes());
+    assert_eq!(parser.tracked_link_count(), 2, "premise");
+    parser
+}
+
+#[test]
+fn task0002_ac3_links_leave_the_table_with_the_operation_that_frees_them() {
+    for (name, chunk) in [
+        ("erased", "\x1b[2J"),
+        ("overwritten", "xx\x1b[4;15Hyy"),
+        ("scrolled off", "\x1b[4;1H\n\n\n\n"),
+        ("RIS", "\x1bc"),
+    ] {
+        let mut parser = two_closed_links();
+        parser.process(chunk.as_bytes());
+        assert_eq!(parser.tracked_link_count(), 0, "{name}");
+    }
+}
+
+#[test]
+fn task0002_ac3_a_mode_1049_switch_removes_the_links_of_the_cleared_grid() {
+    let mut parser = two_closed_links();
+    parser.process(b"\x1b[?1049l");
+    assert_eq!(parser.tracked_link_count(), 2, "the grid is retained");
+    parser.process(ALT.as_bytes());
+    assert_eq!(parser.tracked_link_count(), 0);
+}
+
+#[test]
+fn task0002_ac3_a_resize_removes_the_links_it_cuts_off() {
+    let mut parser = two_closed_links();
+    parser.resize(2, 10);
+    assert_eq!(parser.tracked_link_count(), 1);
+    parser.resize(2, 1);
+    parser.process(b"\x1b[Hx");
+    assert_eq!(parser.tracked_link_count(), 0);
+
+    let input = format!("{ALT}\x1b[4;15H{OPEN_B}cd{CLOSE}");
+    let mut parser = self::parser(20, 4, input.as_bytes());
+    parser.resize(2, 10);
+    assert_eq!(parser.tracked_link_count(), 0);
+}
+
+#[test]
+fn task0002_ac3_tracker_recovery_empties_the_table() {
+    let mut parser = two_closed_links();
+    parser.inject_tracker_panic();
+    warnings::during(|| parser.process(b"x"));
+    assert_eq!(parser.tracked_link_count(), 0);
+}
+
+#[test]
+fn task0002_ac3_closing_a_link_whose_cells_were_erased_removes_it() {
+    let mut parser = parser(20, 4, format!("{ALT}{OPEN_A}ab").as_bytes());
+    parser.process(b"\x1b[2J");
+    parser.process(CLOSE.as_bytes());
+    assert_eq!(parser.tracked_link_count(), 0);
+}
+
+#[test]
+fn task0002_ac3_a_link_of_the_main_screen_only_is_removed_on_close() {
+    let mut parser = parser(20, 4, format!("{OPEN_A}main").as_bytes());
+    parser.process(CLOSE.as_bytes());
+    assert_eq!(parser.tracked_link_count(), 0);
+}
+
+#[test]
+fn task0002_ac4_the_open_link_stays_without_any_cell() {
+    let mut parser = parser(20, 4, format!("{ALT}{OPEN_A}").as_bytes());
+    assert_eq!(parser.tracked_link_count(), 1);
+    parser.process(b"ab");
+    parser.process(b"\x1b[2J");
+    assert_eq!(parser.tracked_link_count(), 1);
+}
+
+#[test]
+fn task0002_ac4_the_retained_alternate_grid_keeps_its_links() {
+    let input = format!("\x1b[?47h{OPEN_A}ab{CLOSE}\x1b[?47l");
+    let mut parser = parser(20, 4, input.as_bytes());
+    assert_eq!(parser.tracked_link_count(), 1);
+    parser.process(b"main output\r\n\x1b[2J\n\n\n\n");
+    parser.process(format!("{OPEN_B}x{CLOSE}").as_bytes());
+    assert_eq!(parser.tracked_link_count(), 1);
+    parser.process(b"\x1b[?47h");
+    assert_eq!(dump_cells(&parser), vec![cell(0, 0, "a"), cell(0, 1, "a")]);
+}
+
+#[test]
+fn task0002_ac5_a_removed_link_number_is_not_given_to_a_new_link() {
+    let mut parser = parser(20, 4, format!("{ALT}{OPEN_A}ab").as_bytes());
+    parser.process(b"\x1b[H\x1b[2K");
+    parser.process(CLOSE.as_bytes());
+    // The combining character gives the erased first cell contents again.
+    parser.process(format!("{OPEN_B}\x1b[1;2H\u{301}\x1b[2;1Hzz").as_bytes());
+    assert_eq!(dump_cells(&parser), vec![cell(1, 0, "b"), cell(1, 1, "b")]);
+}
+
+/// The sweeps `tracker` ran during `run`.
+fn sweeps_during(tracker: &mut LinkTracker, run: impl FnOnce(&mut LinkTracker)) -> usize {
+    let before = tracker.state.sweeps;
+    run(tracker);
+    tracker.state.sweeps - before
+}
+
+#[test]
+fn task0002_ac6_no_sweep_runs_while_no_link_is_tracked() {
+    let mut tracker = LinkTracker::new(4, 20);
+    let sweeps = sweeps_during(&mut tracker, |t| {
+        t.process(ALT.as_bytes());
+        t.process(b"text\x1b[2J\n\n\n\n\x1bc");
+        t.resize(3, 10);
+        t.process(b"\x1b[?1049hmore");
+        t.resize(4, 20);
+    });
+    assert_eq!(sweeps, 0);
+}
+
+#[test]
+fn task0002_ac6_plain_text_on_the_main_screen_runs_no_sweep() {
+    let mut tracker = LinkTracker::new(4, 20);
+    tracker.process(format!("\x1b[?47h{OPEN_A}ab{CLOSE}\x1b[?47l").as_bytes());
+    assert_eq!(tracker.link_count(), 1, "premise");
+    let sweeps = sweeps_during(&mut tracker, |t| t.process(b"plain text\r\nmore\n\n\n\n"));
+    assert_eq!(sweeps, 0);
+}
+
+#[test]
+fn task0002_ac6_a_chunk_or_a_resize_runs_at_most_one_sweep() {
+    let mut tracker = LinkTracker::new(4, 20);
+    tracker.process(ALT.as_bytes());
+    let chunk = format!("{OPEN_A}a{CLOSE}{OPEN_B}b\x1b[?47l\x1b[?47hc\x1bc{ALT}{OPEN_A}d");
+    assert!(sweeps_during(&mut tracker, |t| t.process(chunk.as_bytes())) <= 1);
+    assert!(sweeps_during(&mut tracker, |t| t.process(b"text")) <= 1);
+    assert!(sweeps_during(&mut tracker, |t| t.resize(3, 10)) <= 1);
+}
+
+#[test]
+fn task0002_ac6_the_size_triggered_sweep_still_runs_inside_one_chunk() {
+    let mut tracker = LinkTracker::new(4, 20);
+    tracker.process(ALT.as_bytes());
+    let chunk: String = (0..3000)
+        .map(|i| format!("\x1b[H\x1b]8;;https://example.com/{i}\x1b\\x"))
+        .collect();
+    assert!(sweeps_during(&mut tracker, |t| t.process(chunk.as_bytes())) > 1);
 }
