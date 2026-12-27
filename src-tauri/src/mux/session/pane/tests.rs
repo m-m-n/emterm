@@ -3191,12 +3191,12 @@ fn capture_alt_state_on_alt_screen_pane_returns_true_and_the_formatted_alt_conte
             .any(|w| w == b"ALT-SCREEN-CONTENT"),
         "AC-3: the dump must contain the alt-screen content"
     );
-    let expected = pane
-        .shadow_parser
-        .lock()
-        .unwrap()
-        .screen()
-        .contents_formatted();
+    let expected = {
+        let parser = pane.shadow_parser.lock().unwrap();
+        let mut expected = parser.screen().contents_formatted();
+        expected.extend(parser.screen().input_mode_formatted());
+        expected
+    };
     assert_eq!(
         dump, expected,
         "AC-3: the dump must equal the parser's formatted alt-screen contents"
@@ -4801,11 +4801,14 @@ fn expected_resume_assembly(pane: &MuxPane) -> (Vec<u8>, Vec<(usize, u16, u16)>)
         let parser = pane.shadow_parser.lock().unwrap();
         let (rows, cols) = parser.screen().size();
         let alt = parser.screen().alternate_screen();
-        let screen = if alt || wrapped {
+        let mut screen = if alt || wrapped {
             parser.screen().contents_formatted()
         } else {
             Vec::new()
         };
+        if alt {
+            screen.extend(parser.screen().input_mode_formatted());
+        }
         (screen, alt, (cols, rows))
     };
     crate::mux::snapshot_bytes::build_resume_snapshot_bytes_for_ring(
@@ -5373,5 +5376,83 @@ async fn capture_alt_state_then_from_restored_keeps_alt_screen_links() {
     assert_eq!(
         oracle::linked_cells_of_payload(&payload),
         oracle::route_fixture_cells()
+    );
+}
+
+// ── mux-alt-screen-input-mode-restore: hidden resume and hot upgrade ───────
+
+/// TS-3 (AC-1).
+#[tokio::test]
+async fn resume_from_hidden_restores_alt_screen_input_modes() {
+    use crate::mux::session::pane::link_shadow::oracle;
+
+    let (owned_tx, mut rx) = mpsc::channel::<PtyOutputChunk>(4);
+    let target: SharedOutputTarget = Arc::new(StdMutex::new(PaneOutputTarget::Detached {
+        reason: DetachReason::HiddenByVisibility,
+        owner: Some(owned_tx.clone()),
+    }));
+    let pane = MuxPane::new_test(1, 80, 24, target);
+    pane.shadow_parser
+        .lock()
+        .unwrap()
+        .process(oracle::INPUT_MODE_FIXTURE);
+
+    let payload = resume_hidden_pane_payload(&pane, &owned_tx, &mut rx).await;
+
+    assert_eq!(
+        oracle::ModeClient::new().replay(&payload),
+        oracle::FIXTURE_INPUT_MODES
+    );
+}
+
+/// TS-4 (AC-1).
+#[cfg(unix)]
+#[tokio::test]
+async fn capture_alt_state_then_from_restored_keeps_alt_screen_input_modes() {
+    use crate::mux::session::pane::link_shadow::oracle;
+
+    let pane = MuxPane::new_test(1, 80, 24, make_output_target());
+    pane.shadow_parser
+        .lock()
+        .unwrap()
+        .process(oracle::INPUT_MODE_FIXTURE);
+    let (alt_screen, dump) = pane.capture_alt_state();
+    assert!(alt_screen);
+
+    let pair = portable_pty::native_pty_system()
+        .openpty(portable_pty::PtySize {
+            rows: 24,
+            cols: 80,
+            pixel_width: 0,
+            pixel_height: 0,
+        })
+        .unwrap();
+    let writer = pair.master.take_writer().unwrap();
+    let (owned_tx, mut rx) = mpsc::channel::<PtyOutputChunk>(4);
+    let target: SharedOutputTarget = Arc::new(StdMutex::new(PaneOutputTarget::Detached {
+        reason: DetachReason::HiddenByVisibility,
+        owner: Some(owned_tx.clone()),
+    }));
+    let restored = MuxPane::from_restored(
+        1,
+        80,
+        24,
+        target,
+        writer,
+        pair.master,
+        crate::mux::scrollback_buffer::ScrollbackRingBuffer::new(4096),
+        None,
+        None,
+        AgentStatus::default(),
+        None,
+        alt_screen,
+        dump,
+    );
+
+    let payload = resume_hidden_pane_payload(&restored, &owned_tx, &mut rx).await;
+
+    assert_eq!(
+        oracle::ModeClient::new().replay(&payload),
+        oracle::FIXTURE_INPUT_MODES
     );
 }

@@ -585,6 +585,102 @@ pub(in crate::mux) mod oracle {
         core.reset_and_replay_segments(content, &segments);
         linked_cells(&core, COLS, ROWS)
     }
+
+    /// An alternate screen with every restored input mode enabled.
+    pub(in crate::mux) const INPUT_MODE_FIXTURE: &[u8] =
+        b"\x1b[?1049h\x1b[?1003h\x1b[?1006h\x1b[?1h\x1b=\x1b[?2004hTUI";
+
+    /// An alternate screen without input modes.
+    pub(in crate::mux) const NO_INPUT_MODE_FIXTURE: &[u8] = b"\x1b[?1049hPLAIN";
+
+    /// The input modes a client has after a replay.
+    #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+    pub(in crate::mux) struct InputModes {
+        pub mouse_normal: bool,
+        pub mouse_button: bool,
+        pub mouse_any: bool,
+        pub mouse_sgr: bool,
+        pub bracketed_paste: bool,
+        pub application_cursor: bool,
+        pub application_keypad: bool,
+    }
+
+    /// What [`INPUT_MODE_FIXTURE`] enables.
+    pub(in crate::mux) const FIXTURE_INPUT_MODES: InputModes = InputModes {
+        mouse_normal: false,
+        mouse_button: false,
+        mouse_any: true,
+        mouse_sgr: true,
+        bracketed_paste: true,
+        application_cursor: true,
+        application_keypad: true,
+    };
+
+    /// A client that replays successive snapshots into one core. The mode
+    /// bits of `term_core` are the oracle. It has no bit for the application
+    /// cursor, which it reports to the host as a mode action, and it does not
+    /// handle the application keypad at all, so a vt100 parser fed the same
+    /// bytes answers for that one.
+    pub(in crate::mux) struct ModeClient {
+        core: TerminalCore,
+        keypad: vt100::Parser,
+    }
+
+    impl ModeClient {
+        pub(in crate::mux) fn new() -> Self {
+            Self {
+                core: TerminalCore::new(COLS, ROWS, 1000),
+                keypad: vt100::Parser::new(ROWS, COLS, 0),
+            }
+        }
+
+        /// Replay an encoded `Snapshot` wire payload and return the modes.
+        pub(in crate::mux) fn replay(&mut self, payload: &[u8]) -> InputModes {
+            use term_core::terminal_core::{
+                MODE_BRACKETED_PASTE, MODE_MOUSE_ANY_EVENT_TRACKING,
+                MODE_MOUSE_BUTTON_EVENT_TRACKING, MODE_MOUSE_NORMAL_TRACKING,
+                MODE_MOUSE_SGR_ENCODING,
+            };
+
+            let (segments, content) = mux_ipc::protocol::decode_snapshot_payload(payload);
+            let segments: Vec<term_core::terminal_core::ReplaySegment> = segments
+                .iter()
+                .map(|s| term_core::terminal_core::ReplaySegment {
+                    offset: s.offset,
+                    cols: s.cols,
+                    rows: s.rows,
+                })
+                .collect();
+            let actions = self.core.reset_and_replay_segments(content, &segments);
+            self.keypad.process(content);
+            InputModes {
+                mouse_normal: self.core.get_mode(MODE_MOUSE_NORMAL_TRACKING),
+                mouse_button: self.core.get_mode(MODE_MOUSE_BUTTON_EVENT_TRACKING),
+                mouse_any: self.core.get_mode(MODE_MOUSE_ANY_EVENT_TRACKING),
+                mouse_sgr: self.core.get_mode(MODE_MOUSE_SGR_ENCODING),
+                bracketed_paste: self.core.get_mode(MODE_BRACKETED_PASTE),
+                application_cursor: application_cursor(&actions),
+                application_keypad: self.keypad.screen().application_keypad(),
+            }
+        }
+    }
+
+    /// Whether the last DECCKM mode action of a replay is a set. A mode action
+    /// is one byte, or three for `0xFF` (set) / `0xFE` (reset) + mode number.
+    fn application_cursor(actions: &[u8]) -> bool {
+        let mut enabled = false;
+        let mut rest = actions;
+        while let Some((&code, tail)) = rest.split_first() {
+            rest = tail;
+            if code == 0xFF || code == 0xFE {
+                if tail.starts_with(&[1, 0]) {
+                    enabled = code == 0xFF;
+                }
+                rest = tail.get(2..).unwrap_or_default();
+            }
+        }
+        enabled
+    }
 }
 
 #[cfg(test)]

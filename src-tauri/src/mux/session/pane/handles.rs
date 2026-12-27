@@ -257,10 +257,17 @@ impl ShadowParser {
         self.main.callbacks_mut().take_title()
     }
 
-    /// The formatted screen contents, carrying the pane's OSC 8 links when
-    /// the alternate screen is shown.
+    /// The formatted screen contents. When the alternate screen is shown they
+    /// carry the pane's OSC 8 links and are followed by the input modes of the
+    /// main parser (keypad, cursor keys, bracketed paste, mouse), which a
+    /// client needs after it resets to replay the dump.
     pub fn screen_dump(&self) -> Vec<u8> {
-        self.links.screen_dump(self.main.screen())
+        let screen = self.main.screen();
+        let mut dump = self.links.screen_dump(screen);
+        if screen.alternate_screen() {
+            dump.extend(screen.input_mode_formatted());
+        }
+        dump
     }
 
     #[cfg(test)]

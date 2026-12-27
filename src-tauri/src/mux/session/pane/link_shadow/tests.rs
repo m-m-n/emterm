@@ -14,8 +14,15 @@ fn parser(cols: u16, rows: u16, input: &[u8]) -> ShadowParser {
     parser
 }
 
+/// The dump without OSC 8: the formatted contents, followed by the input-mode
+/// sequences on the alternate screen.
 fn plain(parser: &ShadowParser) -> Vec<u8> {
-    parser.screen().contents_formatted()
+    let screen = parser.screen();
+    let mut dump = screen.contents_formatted();
+    if screen.alternate_screen() {
+        dump.extend(screen.input_mode_formatted());
+    }
+    dump
 }
 
 /// A client core that restored `dump` onto its alternate screen.
@@ -650,4 +657,68 @@ fn task0002_ac6_the_size_triggered_sweep_still_runs_inside_one_chunk() {
         .map(|i| format!("\x1b[H\x1b]8;;https://example.com/{i}\x1b\\x"))
         .collect();
     assert!(sweeps_during(&mut tracker, |t| t.process(chunk.as_bytes())) > 1);
+}
+
+// ── Input modes (mux-alt-screen-input-mode-restore) ────────────────────────
+
+/// The input-mode sequences of a pane with none of the modes enabled.
+const NO_MODES: &[u8] = b"\x1b>\x1b[?1l\x1b[?2004l";
+/// The input-mode sequences of a pane with all of the modes enabled.
+const ALL_MODES: &[u8] = b"\x1b=\x1b[?1h\x1b[?2004h\x1b[?1003h\x1b[?1006h";
+const ENABLE_ALL: &str = "\x1b[?1003h\x1b[?1006h\x1b[?1h\x1b=\x1b[?2004h";
+
+/// TS-6 (AC-3).
+#[test]
+fn each_mouse_reporting_mode_is_restored_alone() {
+    for (number, expected) in [
+        (1000, (true, false, false)),
+        (1002, (false, true, false)),
+        (1003, (false, false, true)),
+    ] {
+        let parser = parser(80, 24, format!("{ALT}\x1b[?{number}h").as_bytes());
+        let payload =
+            crate::mux::session::pane::encode_snapshot_segments(&parser.screen_dump(), &[]);
+        let modes = oracle::ModeClient::new().replay(&payload);
+        assert_eq!(
+            (modes.mouse_normal, modes.mouse_button, modes.mouse_any),
+            expected,
+            "{number}"
+        );
+    }
+}
+
+/// TS-7 (AC-4).
+#[test]
+fn an_alt_screen_dump_appends_the_input_modes_to_the_formatted_contents() {
+    for (input, suffix) in [("", NO_MODES), (ENABLE_ALL, ALL_MODES)] {
+        let parser = parser(20, 4, format!("{ALT}{input}text").as_bytes());
+        let mut expected = parser.screen().contents_formatted();
+        expected.extend_from_slice(suffix);
+        assert_eq!(parser.screen_dump(), expected, "{input:?}");
+    }
+}
+
+/// TS-7 (AC-4): the input modes follow the closing OSC 8 state.
+#[test]
+fn a_linked_alt_screen_dump_appends_the_input_modes_after_the_osc8_state() {
+    for (input, suffix) in [("", NO_MODES), (ENABLE_ALL, ALL_MODES)] {
+        let parser = parser(20, 4, format!("{ALT}{input}{OPEN_A}link").as_bytes());
+        let dump = parser.screen_dump();
+        let linked = dump
+            .strip_suffix(suffix)
+            .unwrap_or_else(|| panic!("{input:?}: suffix missing"));
+        assert!(linked.ends_with(OPEN_A.as_bytes()), "{input:?}");
+        assert_eq!(
+            without_osc8(linked),
+            parser.screen().contents_formatted(),
+            "{input:?}"
+        );
+    }
+}
+
+/// TS-7 (AC-4).
+#[test]
+fn a_main_screen_dump_with_input_modes_is_the_formatted_contents() {
+    let parser = parser(20, 4, format!("{ENABLE_ALL}{OPEN_A}main{CLOSE}").as_bytes());
+    assert_eq!(parser.screen_dump(), parser.screen().contents_formatted());
 }
