@@ -140,7 +140,6 @@ tasks:
     - FR7
     - NFR1
     status: pending
-    branch: null
     notes: null
 review:
   status: pending
