@@ -703,16 +703,22 @@ fn an_alt_screen_dump_appends_the_input_modes_to_the_formatted_contents() {
 fn a_linked_alt_screen_dump_appends_the_input_modes_after_the_osc8_state() {
     for (input, suffix) in [("", NO_MODES), (ENABLE_ALL, ALL_MODES)] {
         let parser = parser(20, 4, format!("{ALT}{input}{OPEN_A}link").as_bytes());
-        let dump = parser.screen_dump();
-        let linked = dump
-            .strip_suffix(suffix)
-            .unwrap_or_else(|| panic!("{input:?}: suffix missing"));
-        assert!(linked.ends_with(OPEN_A.as_bytes()), "{input:?}");
-        assert_eq!(
-            without_osc8(linked),
-            parser.screen().contents_formatted(),
-            "{input:?}"
-        );
+        let contents = parser.screen().contents_formatted();
+        let text = contents
+            .windows(4)
+            .position(|w| w == b"link")
+            .expect("linked text in the formatted contents");
+        let expected = [
+            CLOSE.as_bytes(),
+            &contents[..text],
+            OPEN_A.as_bytes(),
+            &contents[text..],
+            // The pane still has the link open.
+            OPEN_A.as_bytes(),
+            suffix,
+        ]
+        .concat();
+        assert_eq!(parser.screen_dump(), expected, "{input:?}");
     }
 }
 
