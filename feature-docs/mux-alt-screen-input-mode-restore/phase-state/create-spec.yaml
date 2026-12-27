@@ -101,7 +101,7 @@ worker_runs:
   - feature-docs/mux-alt-screen-input-mode-restore/SPEC.md
 - request_id: create-spec-run-0003
   worker: requirements-analyst
-  status: dispatched
+  status: discarded_stale
   input_digest: sha256:be02421e2fa993ae28e4c9dc0a29cb98c9a116a48e4c2011d04c4a2045b770f9
   output_digest: null
   dispatch_digest_inputs:
@@ -123,6 +123,6 @@ artifacts:
   produced_by: create-spec-run-0002
 patches: []
 progress_fingerprint: null
-stale_redispatch_count: 0
+stale_redispatch_count: 1
 resolved_input_cache: {}
 last_error: null
