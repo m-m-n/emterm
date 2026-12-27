@@ -107,9 +107,10 @@ workflow:
   status: completed
   completed_at_commit: 6acd06bddb4bcac80c9fa286dd2eb024b70ed586
 - id: verify
-  status: in_progress
-  result: fail
-  round: 1
+  status: completed
+  completed_at_commit: 5c9397b1115957d9fe3053e51260548a275c35f9
+  result: pass
+  round: 2
   passed_ids:
   - TS-1
   - TS-2
@@ -120,7 +121,10 @@ workflow:
   - TS-7
   - TS-8
   - TS-9
+  - TS-10
   - TS-11
+  - TS-12
+  - TS-13
   - AC-1
   - AC-2
   - AC-3
@@ -129,11 +133,9 @@ workflow:
   - AC-6
   - AC-7
   - AC-8
-  verified_commit: 1ff2ea5eb3a37febb0d2167e29ecf330faaba9db
-  failed_items:
-  - id: TS-10
-    category: security
-    note: link_shadow.rs に NFR1 と合わない点が 2 つある。(1) CAN(0x18)・SUB(0x1A) で中断された OSC 8 の途中までの URI がリンクとして追跡され、ダンプに書き出される（advance の制御文字検出から 2 つが除かれ、vte 0.15 は execute より先に osc_dispatch を呼ぶ）。(2) どのセルからも参照されなくなったリンクは、登録数が 1024 以上のときに新しいリンクを開くまで記録に残り、以後リンクが来なければ残り続ける。既存の ac6 のテストはすべて成功するが、この 2 点を確かめていない。
+  - AC-9
+  verified_commit: 5c9397b1115957d9fe3053e51260548a275c35f9
+  failed_items: []
 - id: retrospect
   status: pending
 tasks:
