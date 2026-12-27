@@ -83,7 +83,7 @@ workflow:
 - id: create-spec
   artifacts:
   - SPEC.md
-  status: completed
+  status: needs_update
   completed_at_commit: 95ee2216fe5ec7f144362607b69954c315603147
 - id: design
   artifacts:
@@ -96,17 +96,17 @@ workflow:
   - VERIFICATION.md
   - THREAT-MODEL.md
   - tasks/
-  status: completed
+  status: pending
   completed_at_commit: f335867267f7b9a65b0fd4847f9aaf2238ebea76
 - id: implement
-  status: completed
+  status: pending
   base_commit: 42e44bbaec2d1f61dc51f2d4c490b21d478ab91d
   completed_at_commit: f9cdedaac67412ff9077a7c4991944fe018f1a75
 - id: review
-  status: completed
+  status: pending
   completed_at_commit: 6a2b013e3f05edba1456d6242f38e1b391363548
 - id: verify
-  status: failed
+  status: pending
   result: fail
   round: 1
   passed_ids:

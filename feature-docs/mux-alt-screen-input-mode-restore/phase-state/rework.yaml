@@ -1,19 +1,29 @@
 schema_version: 1
 feature: mux-alt-screen-input-mode-restore
 phase: rework
-status: awaiting_answers
+status: completed
 generation: 1
 base_revision: 8171b95aa9ca6805802b8d9098f3be2872d86047
 last_input_digest: sha256:03582f678dff3fb01e496e998d6e41a5b1498540b7ad2d457fea6510b204f6aa
-active_request_id: rework-run-0001
+active_request_id: null
 packets:
   rework-q0001:
-    status: issued
+    status: answered
     issued_at: '2026-12-27T19:03:24+09:00'
     questions:
     - question_id: rework.spec-change.keypad-oracle
-      status: issued
-answers: {}
+      status: answered
+answers:
+  rework.spec-change.keypad-oracle:
+    packet_id: rework-q0001
+    answered_at: '2026-12-27T19:04:31+09:00'
+    source: batch-classification-gate
+    answer_mode: single_select
+    selected_option_ids:
+    - change_spec
+    freeform: null
+    normalized_answer: 仕様を変更する。application keypad はスナップショットの制御列を解釈する端末（テストでは vt100 パーサー）で、application cursor は term_core のモードアクションで、残りは term_core のモードで確かめる条件にする。term_core と実装は変更しない
+    resolution_note: 'verdict: spec_gap; audit: classification[0]; agy は終了コード 75、codex gpt-6.3-astra が回答'
 worker_runs:
 - request_id: rework-run-0001
   worker: rework-planner
@@ -38,3 +48,28 @@ progress_fingerprint: null
 stale_redispatch_count: 0
 resolved_input_cache: {}
 last_error: null
+classification:
+- classifier: codex
+  verdict: spec_gap
+  evidence_ids:
+  - FR1
+  - FR2
+  - FR3
+  - FR4
+  - FR5
+  - FR6
+  - AC-1
+  - AC-2
+  - AC-3
+  - AC-4
+  - AC-5
+  - AC-6
+  decision: proceed
+  reason: goal の必須の挙動は切替前に有効だった入力モードを保つことで、マウス通知と bracketed paste は term_core で、application cursor は term_core の通知で復元を確認済み。term_core は切替前から application keypad を扱わず、キー送信も参照しないため、切替で失われる動作は無い。AC-1〜AC-5 と FR5 の文言だけが term_core の実態と合わない。反対の読み方（goal が application keypad に触れている）は、任意項目の記載であり必須の挙動ではないため採らない
+spec_change:
+  reason: AC-1〜AC-5 と FR5 が application keypad を term_core で確かめることを求めるが、term_core はこのモードを扱わず、変更もしない制約がある。確かめ方の文言を実態に合わせる
+  origin_kind: verify
+  origin_id: TS-1
+  recorded_at_commit: adf07d996b8127a717c13810b7e11cd3deec05d2
+  consumed: false
+  replan_authorized: true
