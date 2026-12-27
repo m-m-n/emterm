@@ -1,0 +1,196 @@
+schema_version: 1
+feature: mux-alt-screen-input-mode-restore
+created: '2026-12-27'
+base_branch: main
+goal: |
+  # mux: ウィンドウ切替後に alt-screen アプリのマウス通知モードが失われ、ホイールが矢印キーに化ける
+
+  ## 現象 (必須)
+
+  mux のウィンドウを切り替えて alt-screen のアプリに戻ると、アプリが有効にしていたマウス通知モード（DECSET 1000 / 1002 / 1003 / 1006）がすべて OFF になる。
+
+  マウス通知が OFF で alternate scroll（1007、初期値 ON）だけが有効なため、ホイールが矢印キーに変換されてアプリに届く。フルスクリーン表示の Claude Code では、ホイールを回すと入力欄に過去の入力履歴が表示される。
+
+  ## 再現手順 (必須)
+
+  1. eMterm の mux で、Claude Code をフルスクリーン表示（`"tui": "fullscreen"`）で起動する
+  2. mux の別ウィンドウに切り替え、元のウィンドウに戻る
+  3. 会話表示の上でマウスホイールを回す
+
+  `vt100` 0.16.2 と `term_core` だけの小さなプログラムでも確認済み。`ESC[?1049h` の後に 1000 / 1002 / 1003 / 1006 を有効にした出力を `contents_formatted()` で書き出し、`build_snapshot_bytes` の alt-screen 用と同じ並びで `reset_and_replay_segments` に渡すと、4 つのモードがすべて false になる。
+
+  ## 期待する挙動 (必須)
+
+  復元後も、切替前にアプリが有効にしていた入力モードが保たれ、ホイールがマウス通知としてアプリに届く。
+
+  ## 完了の定義 (必須)
+
+  - [ ] 再現手順で現象が起きない
+  - [ ] 再発を検出するテストがある
+  - [ ] ウィンドウ切替・再アタッチ・非表示からの復帰の 3 経路で、alt-screen ペインの入力モードが復元される
+  - [ ] 入力モードを有効にしていないペインに切り替えたとき、前のウィンドウのモードが残らない
+
+  ## 該当箇所 (任意)
+
+  - `src-tauri/src/mux/snapshot_bytes.rs` — `build_snapshot_bytes_with_layout`（復元データの組み立て）
+  - `src-tauri/src/mux/ipc/handlers/mod.rs:568` — ウィンドウ切替
+  - `src-tauri/src/mux/ipc/reattach.rs:206` — 再アタッチ
+  - `src-tauri/src/mux/session/pane/output_target.rs:334` — 非表示からの復帰
+  - `src-tauri/src/mux/session/pane/mod.rs:894` — hot-upgrade の引き継ぎ（`capture_alt_state`）
+  - `src-tauri/src/window_host/mouse_report.rs:1086` — ホイールの振り分け
+
+  原因: `contents_formatted()` は文字と色などの表示内容だけを出力し、入力モードを含まない。alt-screen 中の出力はスクロールバックにも書かれないため、モードの設定がどこからも復元されない。
+
+  修正案: `vt100` の `Screen::input_mode_formatted()` の出力を復元データに加える。同じ内容を含む `state_formatted()` で、1003 と 1006 が復元されることは確認済み。`vt100` が保持するマウス通知モードは最後に設定された 1 つだけのため、1000 / 1002 / 1003 を重ねて有効にした場合は 1003 だけが復元される。
+
+  ## 実害・発生条件 (任意)
+
+  - mux 上で、マウス通知を使う alt-screen アプリを動かし、ウィンドウを切り替えたときに発生する
+  - `input_mode_formatted()` が扱う application cursor / application keypad / bracketed paste（2004）も `contents_formatted()` には含まれない
+parent_branch: em-workflow/mux-alt-screen-input-mode-restore/integration
+tier: reduced
+tier_decision:
+  by: orchestrator
+  confidence:
+    description_only:
+      '0': 0.0
+      '1': 0.26
+      '2': 0.74
+      '3': 0.0
+    description_plus_code:
+      '0': 0.0
+      '1': 0.05
+      '2': 0.95
+      '3': 0.0
+  at: '2026-12-27T18:28:35+09:00'
+  reductions:
+  - REQUIREMENTS.md
+  - design
+  - IMPLEMENTATION.md
+project:
+  license: MIT
+  design_system:
+    kind: none
+    paths: []
+  components:
+    main:
+      language: rust
+      build_command: CARGO_TARGET_DIR=src-tauri/target cargo check --manifest-path src-tauri/Cargo.toml
+      test_command: CARGO_TARGET_DIR=src-tauri/target cargo test --manifest-path src-tauri/Cargo.toml --lib
+      format_command: ''
+      e2e_test_command: ''
+workflow:
+- id: create-spec
+  artifacts:
+  - SPEC.md
+  status: completed
+  completed_at_commit: 95ee2216fe5ec7f144362607b69954c315603147
+- id: design
+  artifacts:
+  - DESIGN.md
+  - design/
+  status: skipped
+  skipped_reason: 画面の見た目を変えないため（reduced tier）
+- id: create-plan
+  artifacts:
+  - VERIFICATION.md
+  - THREAT-MODEL.md
+  - tasks/
+  status: pending
+- id: implement
+  status: pending
+  base_commit: 42e44bbaec2d1f61dc51f2d4c490b21d478ab91d
+- id: review
+  status: pending
+- id: verify
+  status: pending
+  result: null
+  round: 0
+  passed_ids: []
+  verified_commit: null
+  failed_items: []
+- id: retrospect
+  status: pending
+tasks: {}
+review:
+  status: pending
+  rounds_completed: 0
+requirements:
+  FR1:
+    title: ウィンドウ切替後の入力モード復元
+    status: ok
+    tbd_reason: null
+    excluded_reason: null
+    tasks: []
+    tests:
+    - TS-1
+  FR2:
+    title: 再アタッチ後の入力モード復元
+    status: ok
+    tbd_reason: null
+    excluded_reason: null
+    tasks: []
+    tests:
+    - TS-2
+  FR3:
+    title: 非表示からの復帰後の入力モード復元
+    status: ok
+    tbd_reason: null
+    excluded_reason: null
+    tasks: []
+    tests:
+    - TS-3
+  FR4:
+    title: ホットアップグレード後の入力モード復元
+    status: ok
+    tbd_reason: null
+    excluded_reason: null
+    tasks: []
+    tests:
+    - TS-4
+  FR5:
+    title: 復元する入力モード
+    status: ok
+    tbd_reason: null
+    excluded_reason: null
+    tasks: []
+    tests:
+    - TS-1
+    - TS-2
+    - TS-3
+    - TS-4
+    - TS-6
+  FR6:
+    title: 他のペインのモードを残さない
+    status: ok
+    tbd_reason: null
+    excluded_reason: null
+    tasks: []
+    tests:
+    - TS-5
+  FR7:
+    title: 表示内容と通常画面の不変
+    status: ok
+    tbd_reason: null
+    excluded_reason: null
+    tasks: []
+    tests:
+    - TS-7
+  NFR1:
+    title: 既存の試験と対象環境
+    status: ok
+    tbd_reason: null
+    excluded_reason: null
+    tasks: []
+    tests:
+    - TS-8
+batch:
+  review_rework_count: 0
+  review_rework:
+    finding_counts: {}
+  verify_rework:
+    rounds: 0
+    failed_id_counts: {}
+  infra_resume:
+    rounds: 0
+    cap: 2

@@ -1,7 +1,7 @@
 schema_version: 1
 feature: mux-alt-screen-input-mode-restore
 phase: create-spec
-status: dispatching
+status: completed
 generation: 1
 base_revision: 9acacbdc2338252de75924eeb7b80c9d095fcc43
 last_input_digest: sha256:dc1618a8520d3d4456792e3393d426304cf9f68fd1f494eda3650787b26bf106
