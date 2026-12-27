@@ -129,7 +129,7 @@ workflow:
   verified_commit: f4986a0de9b3f189c889813c704f5283d63069b5
   failed_items: []
 - id: retrospect
-  status: pending
+  status: in_progress
 tasks:
   task0001:
     title: Restore the input modes in the alt-screen dump
