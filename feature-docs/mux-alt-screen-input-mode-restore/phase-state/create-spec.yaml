@@ -5,7 +5,7 @@ status: dispatching
 generation: 1
 base_revision: de86a7379dd25f339034333b61b68f53a27fe5b7
 last_input_digest: sha256:fa4b674f8a4daa93af074dbf77b99aee4b51d5bd1735e695f59fd521d1e6adbd
-active_request_id: create-spec-run-0001
+active_request_id: null
 packets:
   create-spec-q0001:
     status: answered
@@ -70,9 +70,9 @@ answers:
 worker_runs:
 - request_id: create-spec-run-0001
   worker: requirements-analyst
-  status: dispatched
+  status: completed
   input_digest: sha256:fa4b674f8a4daa93af074dbf77b99aee4b51d5bd1735e695f59fd521d1e6adbd
-  output_digest: null
+  output_digest: sha256:fe96698d0c961e541109da9d7d2b1f72ef7cdedfb4c868ffd3c2623591279a49
   dispatch_digest_inputs:
     CLAUDE.md: sha256:05afe1b23d63c1c48dc84ed05626a2b75917462ef9345d314fc009cf6c948386
     Cargo.toml: sha256:2298e42884286bdb7d80b31bade40fdcbcad1007e7be5f1f069b2880a6aeabfc
@@ -88,6 +88,7 @@ worker_runs:
     src-tauri/src/mux/session/pane/mod.rs: sha256:c6bd980638d08d9de29bc75dee6568f75e22b9854f18031e8be70d4346656fc7
     src-tauri/src/mux/session/pane/output_target.rs: sha256:f494d26d8f4b8a7a77dc8c693a50e89b4863969795ca1e5e37bdb98b8a6a3fff
     src-tauri/src/mux/snapshot_bytes.rs: sha256:08f634117b07bf2f93c32be644f7d85bce878ac4c2bb4e55d2aa7861f959e46c
+  self_write_set: []
 artifacts: []
 patches: []
 progress_fingerprint: null
