@@ -96,8 +96,8 @@ workflow:
   - VERIFICATION.md
   - THREAT-MODEL.md
   - tasks/
-  status: pending
-  completed_at_commit: f335867267f7b9a65b0fd4847f9aaf2238ebea76
+  status: completed
+  completed_at_commit: 323f95785a198585ccf4ae6b5cb5582a73e815fe
 - id: implement
   status: pending
   base_commit: 42e44bbaec2d1f61dc51f2d4c490b21d478ab91d

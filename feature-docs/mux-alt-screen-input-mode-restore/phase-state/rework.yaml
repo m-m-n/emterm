@@ -72,4 +72,4 @@ spec_change:
   origin_id: TS-1
   recorded_at_commit: adf07d996b8127a717c13810b7e11cd3deec05d2
   consumed: true
-  replan_authorized: true
+  replan_authorized: false
