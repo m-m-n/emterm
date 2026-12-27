@@ -5,7 +5,7 @@ status: dispatching
 generation: 1
 base_revision: 0c895ca649b14ce3afc005212062c613e0642c33
 last_input_digest: sha256:8b1ca2410d1c8bf697746fdaac5097cd1e31149981c0efeccc2034e44d679ef9
-active_request_id: create-spec-run-0001
+active_request_id: null
 packets:
   create-spec-q0001:
     status: answered
@@ -28,7 +28,7 @@ answers:
     packet_id: create-spec-q0001
     answered_at: '2026-12-27T14:21:24+09:00'
     source: batch-codex-consultation
-    answer_mode: select
+    answer_mode: single_select
     selected_option_ids:
     - second_grid_embed
     freeform: null
@@ -37,7 +37,7 @@ answers:
     packet_id: create-spec-q0001
     answered_at: '2026-12-27T14:21:24+09:00'
     source: batch-codex-consultation
-    answer_mode: select
+    answer_mode: single_select
     selected_option_ids:
     - always_tokenize
     freeform: null
@@ -46,7 +46,7 @@ answers:
     packet_id: create-spec-q0001
     answered_at: '2026-12-27T14:21:24+09:00'
     source: batch-codex-consultation
-    answer_mode: select
+    answer_mode: single_select
     selected_option_ids:
     - out_of_scope
     freeform: null
@@ -55,7 +55,7 @@ answers:
     packet_id: create-spec-q0001
     answered_at: '2026-12-27T14:21:24+09:00'
     source: batch-codex-consultation
-    answer_mode: select
+    answer_mode: single_select
     selected_option_ids:
     - plain_until_resync
     freeform: null
@@ -64,7 +64,7 @@ answers:
     packet_id: create-spec-q0001
     answered_at: '2026-12-27T14:21:24+09:00'
     source: batch-codex-consultation
-    answer_mode: select
+    answer_mode: single_select
     selected_option_ids:
     - leave_out
     freeform: null
@@ -73,7 +73,7 @@ answers:
     packet_id: create-spec-q0001
     answered_at: '2026-12-27T14:21:24+09:00'
     source: batch-decision-table
-    answer_mode: select
+    answer_mode: single_select
     selected_option_ids:
     - skip
     freeform: null
@@ -81,7 +81,7 @@ answers:
 worker_runs:
 - request_id: create-spec-run-0001
   worker: requirements-analyst
-  status: dispatched
+  status: failed
   input_digest: sha256:8b1ca2410d1c8bf697746fdaac5097cd1e31149981c0efeccc2034e44d679ef9
   output_digest: null
   dispatch_digest_inputs:
