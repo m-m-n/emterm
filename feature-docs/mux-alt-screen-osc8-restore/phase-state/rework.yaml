@@ -11,9 +11,9 @@ answers: {}
 worker_runs:
 - request_id: rework-run-0001
   worker: rework-planner
-  status: dispatched
+  status: completed
   input_digest: sha256:e0bdc9b3837d0945471b1fd44ffa313a2c7e02d485390a13bb74425f901b1176
-  output_digest: null
+  output_digest: sha256:b3a87f923cfba6a883b3b40743b1f96fc857f9490ed4b2400e5e991457b3dff7
   dispatch_digest_inputs:
     feature-docs/mux-alt-screen-osc8-restore/SPEC.md: sha256:34db16a68902954d44d1f5d278cfd9ef03100eec9e6028d02cf162f49ead73a7
     feature-docs/mux-alt-screen-osc8-restore/VERIFICATION.md: sha256:ad855b4725659fffbaf8524282ae3e18cc6c5cef2a579b1e7e7ccc9d9fc4a261
@@ -25,7 +25,16 @@ worker_runs:
     plugin:references/review-rules.yaml: sha256:56fbc7788c9bf3d2ccd2ef0be569a94e1854e12c177dcc5fa69b96ee4b95c931
     plugin:references/templates/task-plan.md: sha256:4eb40754ca14acd0d952444c9efffd346e2823a91487b0d995ca1e826c48b748
     plugin:skills/plan-writing/SKILL.md: sha256:7015b00b9cbdabd1bd1402b111c777ab7217a6779395d9ac487e56c485d3d1da
-artifacts: []
+  self_write_set:
+  - feature-docs/mux-alt-screen-osc8-restore/VERIFICATION.md
+  - feature-docs/mux-alt-screen-osc8-restore/tasks/task0002.md
+artifacts:
+- path: feature-docs/mux-alt-screen-osc8-restore/tasks/task0002.md
+  sha256: sha256:61deea9e2c4eb6a87c90adddee43729a31ddd2b966da3e446dc0759d15eb0872
+  produced_by: rework-run-0001
+- path: feature-docs/mux-alt-screen-osc8-restore/VERIFICATION.md
+  sha256: sha256:c526d6b71396690786c65d71b0c52eb02438b8b2590440545d38f99764c05eb1
+  produced_by: rework-run-0001
 patches: []
 progress_fingerprint: null
 stale_redispatch_count: 0
