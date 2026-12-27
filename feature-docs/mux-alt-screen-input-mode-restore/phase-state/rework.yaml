@@ -1,17 +1,23 @@
 schema_version: 1
 feature: mux-alt-screen-input-mode-restore
 phase: rework
-status: dispatching
+status: awaiting_answers
 generation: 1
 base_revision: 8171b95aa9ca6805802b8d9098f3be2872d86047
 last_input_digest: sha256:03582f678dff3fb01e496e998d6e41a5b1498540b7ad2d457fea6510b204f6aa
 active_request_id: rework-run-0001
-packets: {}
+packets:
+  rework-q0001:
+    status: issued
+    issued_at: '2026-12-27T19:03:24+09:00'
+    questions:
+    - question_id: rework.spec-change.keypad-oracle
+      status: issued
 answers: {}
 worker_runs:
 - request_id: rework-run-0001
   worker: rework-planner
-  status: dispatched
+  status: needs_user_input
   input_digest: sha256:03582f678dff3fb01e496e998d6e41a5b1498540b7ad2d457fea6510b204f6aa
   dispatch_digest_inputs:
     feature-docs/mux-alt-screen-input-mode-restore/SPEC.md: sha256:5d6dab6d11f5f27c55659dd708ec37be6418b9a5459d38ef38807e025c1c1b64
@@ -24,6 +30,8 @@ worker_runs:
     plugin:references/review-rules.yaml: sha256:56fbc7788c9bf3d2ccd2ef0be569a94e1854e12c177dcc5fa69b96ee4b95c931
     plugin:references/templates/task-plan.md: sha256:4eb40754ca14acd0d952444c9efffd346e2823a91487b0d995ca1e826c48b748
     plugin:skills/plan-writing/SKILL.md: sha256:4a7a55d918f9b36bf2346ecf31abd02d24ec717b3979aa0d8fd5b68b22bc22f4
+  self_write_set: []
+  output_digest: sha256:dbc42b4009fbc48e2edca6c36face332ea896424aa3fb593a27af40b51bc4fe0
 artifacts: []
 patches: []
 progress_fingerprint: null
