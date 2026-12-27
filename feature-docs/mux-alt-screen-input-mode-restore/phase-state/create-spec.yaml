@@ -5,7 +5,7 @@ status: dispatching
 generation: 1
 base_revision: af39f12ff98ed60786b9e1db770c084ba5b8f088
 last_input_digest: sha256:bf67119e251c3e393081ee518caaa64f2fb6440de915667dd99e1c39f94f8235
-active_request_id: create-spec-run-0004
+active_request_id: null
 packets:
   create-spec-q0001:
     status: answered
@@ -119,9 +119,9 @@ worker_runs:
     crates/term_core/src/csi_dispatch.rs: sha256:ba4b8ee7b6d563beecef2580525c5741da3de4b26e86350369001007f8b0d8e1
 - request_id: create-spec-run-0004
   worker: requirements-analyst
-  status: dispatched
+  status: completed
   input_digest: sha256:bf67119e251c3e393081ee518caaa64f2fb6440de915667dd99e1c39f94f8235
-  output_digest: null
+  output_digest: sha256:ffd1819ba1ce5bb082a1a7379f730eeabc2ec9ef45ba0bb215c9cbc6730448fe
   dispatch_digest_inputs:
     CLAUDE.md: sha256:05afe1b23d63c1c48dc84ed05626a2b75917462ef9345d314fc009cf6c948386
     Cargo.toml: sha256:2298e42884286bdb7d80b31bade40fdcbcad1007e7be5f1f069b2880a6aeabfc
@@ -135,6 +135,7 @@ worker_runs:
     src-tauri/src/mux/session/pane/handles.rs: sha256:378631144e3dea42c8c46277892fabe381d13da1c596c4670eed94a535bb5155
     src-tauri/src/mux/session/pane/link_shadow.rs: sha256:d2853bd2c6dba6976d146784aa9aade15ab36f0626d40a1119f02daf0276ec66
     crates/term_core/src/csi_dispatch.rs: sha256:ba4b8ee7b6d563beecef2580525c5741da3de4b26e86350369001007f8b0d8e1
+  self_write_set: []
 artifacts:
 - path: feature-docs/mux-alt-screen-input-mode-restore/SPEC.md
   sha256: sha256:5d6dab6d11f5f27c55659dd708ec37be6418b9a5459d38ef38807e025c1c1b64
