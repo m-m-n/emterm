@@ -106,12 +106,31 @@ workflow:
   status: completed
   completed_at_commit: 6a2b013e3f05edba1456d6242f38e1b391363548
 - id: verify
-  status: in_progress
-  result: null
-  round: 0
-  passed_ids: []
-  verified_commit: null
-  failed_items: []
+  status: failed
+  result: fail
+  round: 1
+  passed_ids:
+  - TS-5
+  - TS-6
+  - TS-7
+  - TS-8
+  - AC-5
+  - AC-6
+  - AC-7
+  verified_commit: a6ee7a533388db5f852f46fccce89c3636c73e5d
+  failed_items:
+  - id: TS-1
+    category: spec
+    note: テストは成功。ただし期待結果は term_core で全モードが有効になることで、term_core は application keypad（ESC = / ESC >）を扱わないため、この 1 つは vt100 パーサーでしか確かめていない。マウス通知・bracketed paste・application cursor の通知は term_core で確認済み。SPEC の AC-1 / FR5 と「term_core は変更しない」が両立しない
+  - id: TS-2
+    category: spec
+    note: TS-1 と同じ理由（SPEC の AC-2 / FR5。再アタッチの 2 か所のダンプ）
+  - id: TS-3
+    category: spec
+    note: TS-1 と同じ理由（SPEC の AC-3 / FR5。非表示からの復帰）
+  - id: TS-4
+    category: spec
+    note: TS-1 と同じ理由（SPEC の AC-4 / FR5。ホットアップグレード）
 - id: retrospect
   status: pending
 tasks:
@@ -242,8 +261,12 @@ batch:
   review_rework:
     finding_counts: {}
   verify_rework:
-    rounds: 0
-    failed_id_counts: {}
+    rounds: 1
+    failed_id_counts:
+      TS-1: 1
+      TS-2: 1
+      TS-3: 1
+      TS-4: 1
   infra_resume:
     rounds: 0
     cap: 2
