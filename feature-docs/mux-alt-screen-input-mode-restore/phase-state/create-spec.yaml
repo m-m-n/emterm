@@ -1,11 +1,11 @@
 schema_version: 1
 feature: mux-alt-screen-input-mode-restore
 phase: create-spec
-status: initialized
+status: dispatching
 generation: 1
-base_revision: 55995bcb5c3bc6650a3c12063a184248143a4323
-last_input_digest: null
-active_request_id: null
+base_revision: de86a7379dd25f339034333b61b68f53a27fe5b7
+last_input_digest: sha256:fa4b674f8a4daa93af074dbf77b99aee4b51d5bd1735e695f59fd521d1e6adbd
+active_request_id: create-spec-run-0001
 packets:
   create-spec-q0001:
     status: answered
@@ -67,7 +67,27 @@ answers:
     - skip
     freeform: null
     normalized_answer: batch-policies.yaml の create-spec.design-step=decide_autonomously。画面の見た目を変えないため skip
-worker_runs: []
+worker_runs:
+- request_id: create-spec-run-0001
+  worker: requirements-analyst
+  status: dispatched
+  input_digest: sha256:fa4b674f8a4daa93af074dbf77b99aee4b51d5bd1735e695f59fd521d1e6adbd
+  output_digest: null
+  dispatch_digest_inputs:
+    CLAUDE.md: sha256:05afe1b23d63c1c48dc84ed05626a2b75917462ef9345d314fc009cf6c948386
+    Cargo.toml: sha256:2298e42884286bdb7d80b31bade40fdcbcad1007e7be5f1f069b2880a6aeabfc
+    LICENSE: sha256:a8987fee7d477add12050301baac10d48ae16a56355dd778efbe17975fad40e4
+    package.json: sha256:fa07c577f43a93b258c57fff69d2c109264cbe711b0f8026d077f367a878e629
+    src-tauri/Cargo.toml: sha256:f9c7eaf3ef51852bb4d9e30f92bf4a848c556f4acf32d4cb242ab5770dbfe481
+    test/README.md: sha256:fc936a6f73c94072d2862e6e1387ed9c16968db11b1a5d8cbace03f4fe1ecf62
+    plugin:references/contracts/analyst-contract.md: sha256:3561accc050f278ee26c3e38c7d2af6a2134f50837a5be9e9552f8d3778e1f3a
+    src-tauri/src/mux/ipc/handlers/mod.rs: sha256:6f85a2287e6e29ed8d3d58eede4c11e3d32cab847bd983bc3edf05cfae6b8aa4
+    src-tauri/src/mux/ipc/reattach.rs: sha256:a55b3a3f37303c14f501753dfa5c07fe43b585fa2f40c3633db49f298ff3452e
+    src-tauri/src/mux/session/pane/handles.rs: sha256:14575df0afe464ffe69c347f73c409108bc7520f8954870689cdca99ee122060
+    src-tauri/src/mux/session/pane/link_shadow.rs: sha256:f0d44e868726c3706e73a74cd456d0130c02e8b8d314562461b26987b82b23d7
+    src-tauri/src/mux/session/pane/mod.rs: sha256:c6bd980638d08d9de29bc75dee6568f75e22b9854f18031e8be70d4346656fc7
+    src-tauri/src/mux/session/pane/output_target.rs: sha256:f494d26d8f4b8a7a77dc8c693a50e89b4863969795ca1e5e37bdb98b8a6a3fff
+    src-tauri/src/mux/snapshot_bytes.rs: sha256:08f634117b07bf2f93c32be644f7d85bce878ac4c2bb4e55d2aa7861f959e46c
 artifacts: []
 patches: []
 progress_fingerprint: null
