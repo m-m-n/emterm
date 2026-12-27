@@ -565,7 +565,7 @@ pub(super) async fn handle_request_pane_snapshot(
             let screen = parser.screen();
             let (rows, cols) = screen.size();
             (
-                screen.contents_formatted(),
+                parser.screen_dump(),
                 screen.alternate_screen(),
                 (cols, rows),
             )

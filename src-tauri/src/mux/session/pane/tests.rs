@@ -1522,7 +1522,7 @@ fn seed_diverging_wrapped_pane(
     let shadow_dump = {
         let mut parser = pane.shadow_parser.lock().unwrap();
         parser.process(&pre);
-        parser.screen_mut().set_size(40, 80);
+        parser.resize(40, 80);
         parser.screen().contents_formatted()
     };
     (raw, segments, shadow_dump, (80u16, 40u16))
@@ -2776,7 +2776,7 @@ fn test_shadow_parser_survives_decrc_after_shrink_resize() {
     parser.process("\x1b[24;75Hあああ\x1b7".as_bytes());
     // Shrink the grid, restore the saved cursor (DECRC), then write
     // wide characters again.
-    parser.screen_mut().set_size(10, 20);
+    parser.resize(10, 20);
     parser.process("\x1b8ああああああ".as_bytes());
     let (rows, cols) = parser.screen().size();
     assert_eq!((rows, cols), (10, 20));
@@ -2787,19 +2787,13 @@ fn test_shadow_parser_survives_decrc_after_shrink_resize() {
 #[test]
 fn test_title_sink_reports_osc_titles() {
     let mut parser = new_shadow_parser(24, 80);
-    assert_eq!(parser.callbacks_mut().take_title(), None);
+    assert_eq!(parser.take_title(), None);
     parser.process(b"\x1b]0;from-osc-0\x07");
-    assert_eq!(
-        parser.callbacks_mut().take_title().as_deref(),
-        Some("from-osc-0")
-    );
+    assert_eq!(parser.take_title().as_deref(), Some("from-osc-0"));
     // Drained after take.
-    assert_eq!(parser.callbacks_mut().take_title(), None);
+    assert_eq!(parser.take_title(), None);
     parser.process(b"\x1b]2;from-osc-2\x07");
-    assert_eq!(
-        parser.callbacks_mut().take_title().as_deref(),
-        Some("from-osc-2")
-    );
+    assert_eq!(parser.take_title().as_deref(), Some("from-osc-2"));
 }
 
 /// Poison the shadow parser mutex by panicking while holding the lock.
@@ -5289,4 +5283,95 @@ mod program_status_record {
         );
         assert_eq!(pane.agent_status.lock().unwrap().state, None);
     }
+}
+
+/// Resume a hidden pane and return the payload of the replacement snapshot
+/// (the return-from-hidden production path).
+async fn resume_hidden_pane_payload(
+    pane: &MuxPane,
+    owned_tx: &mpsc::Sender<PtyOutputChunk>,
+    rx: &mut mpsc::Receiver<PtyOutputChunk>,
+) -> Vec<u8> {
+    let permit = owned_tx.reserve().await.expect("reserve permit");
+    let outcome = resume_pane_with_permit(pane, owned_tx, AnyPermit::Borrowed(permit), 10_000);
+    assert!(matches!(outcome, ResumeOutcome::Resumed));
+    rx.try_recv().expect("snapshot enqueued").data
+}
+
+/// mux-alt-screen-osc8-restore TS-3 (AC-1): the return-from-hidden route
+/// restores every link of an alternate-screen pane.
+#[tokio::test]
+async fn resume_from_hidden_restores_alt_screen_links() {
+    use crate::mux::session::pane::link_shadow::oracle;
+
+    let (owned_tx, mut rx) = mpsc::channel::<PtyOutputChunk>(4);
+    let target: SharedOutputTarget = Arc::new(StdMutex::new(PaneOutputTarget::Detached {
+        reason: DetachReason::HiddenByVisibility,
+        owner: Some(owned_tx.clone()),
+    }));
+    let pane = MuxPane::new_test(1, 80, 24, target);
+    pane.shadow_parser
+        .lock()
+        .unwrap()
+        .process(oracle::ROUTE_FIXTURE);
+
+    let payload = resume_hidden_pane_payload(&pane, &owned_tx, &mut rx).await;
+
+    assert_eq!(
+        oracle::linked_cells_of_payload(&payload),
+        oracle::route_fixture_cells()
+    );
+}
+
+/// mux-alt-screen-osc8-restore TS-4 (AC-1): the hot-upgrade capture followed
+/// by the restore keeps every link of an alternate-screen pane.
+#[cfg(unix)]
+#[tokio::test]
+async fn capture_alt_state_then_from_restored_keeps_alt_screen_links() {
+    use crate::mux::session::pane::link_shadow::oracle;
+
+    let pane = MuxPane::new_test(1, 80, 24, make_output_target());
+    pane.shadow_parser
+        .lock()
+        .unwrap()
+        .process(oracle::ROUTE_FIXTURE);
+    let (alt_screen, dump) = pane.capture_alt_state();
+    assert!(alt_screen);
+
+    let pair = portable_pty::native_pty_system()
+        .openpty(portable_pty::PtySize {
+            rows: 24,
+            cols: 80,
+            pixel_width: 0,
+            pixel_height: 0,
+        })
+        .unwrap();
+    let writer = pair.master.take_writer().unwrap();
+    let (owned_tx, mut rx) = mpsc::channel::<PtyOutputChunk>(4);
+    let target: SharedOutputTarget = Arc::new(StdMutex::new(PaneOutputTarget::Detached {
+        reason: DetachReason::HiddenByVisibility,
+        owner: Some(owned_tx.clone()),
+    }));
+    let restored = MuxPane::from_restored(
+        1,
+        80,
+        24,
+        target,
+        writer,
+        pair.master,
+        crate::mux::scrollback_buffer::ScrollbackRingBuffer::new(4096),
+        None,
+        None,
+        AgentStatus::default(),
+        None,
+        alt_screen,
+        dump,
+    );
+
+    let payload = resume_hidden_pane_payload(&restored, &owned_tx, &mut rx).await;
+
+    assert_eq!(
+        oracle::linked_cells_of_payload(&payload),
+        oracle::route_fixture_cells()
+    );
 }
