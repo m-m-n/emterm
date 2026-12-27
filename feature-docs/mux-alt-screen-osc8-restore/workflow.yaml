@@ -193,9 +193,9 @@ tasks:
     requirements:
     - NFR1
     - NFR3
-    status: pending
+    status: in_progress
     notes: null
-    branch: null
+    branch: em-workflow/mux-alt-screen-osc8-restore/task0002
     provenance:
       source: verify
       source_ids:
